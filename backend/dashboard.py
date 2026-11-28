@@ -12,7 +12,7 @@ import time
 
 LOG = logging.getLogger("energy-dashboard")
 FIELDS = (
-    "grid_w", "loads_w", "victron_ac_w", "victron_soc", "solaredge_soc",
+    "grid_w", "loads_w", "victron_ac_w", "victron_total_w", "victron_soc", "solaredge_soc",
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
     "victron_battery_charge_w", "solaredge_battery_discharge_w",
 )

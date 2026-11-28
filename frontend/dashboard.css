@@ -201,3 +201,41 @@ span.connection[data-direction="reverse"]::after {
 .bus-overlay .arrow-reverse { display: none; }
 .bus-overlay [data-direction="forward"] .arrow-forward,
 .bus-overlay [data-direction="reverse"] .arrow-reverse { display: inline; }
+
+/* Keep both signed AC readings within the existing Victron card. */
+.victron-readings {
+  display: grid;
+  gap: .6rem;
+  margin: auto 0;
+}
+.victron-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .35rem;
+}
+.victron-reading .caption { white-space: nowrap; }
+.victron-value {
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.victron-value .unit { font-size: 1rem; }
+@media (min-width: 60rem) and (max-width: 77rem) {
+  .victron-value { font-size: 1.55rem; }
+  .victron-value .unit { font-size: .9rem; }
+}
+@media (max-width: 59.999rem) {
+  .victron-readings { gap: .5rem; }
+  .victron-value { font-size: 1.2rem; }
+  .victron-value .unit { font-size: .75rem; }
+}
+@media (max-width: 23rem) {
+  .victron-reading { gap: .2rem; }
+  .victron-reading .caption { font-size: .75rem; }
+  .victron-value { font-size: 1rem; }
+  .victron-value .unit { font-size: .7rem; }
+}

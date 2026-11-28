@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const isNumber = value => typeof value === "number" && Number.isFinite(value);
 
 function displayNumber(id, value, absolute = false) {
-  const box = byId(id).querySelector(".value");
+  const box = byId(id).querySelector(".value, .victron-value");
   const valid = isNumber(value);
   box.querySelector(".reading").textContent = valid
     ? String(Math.round(absolute ? Math.abs(value) : value))
@@ -152,10 +152,8 @@ function render(data, disconnected = false) {
     !isNumber(solar) ? "AC power" : direction(solar) === "idle" ? "AC power" :
     solar > 0 ? "AC output" : "AC importing";
 
-  const state = byId("victron").querySelector(".inverter-state");
-  const stateValid = typeof data.victron_state === "string" && data.victron_state.length > 0;
-  state.textContent = stateValid ? data.victron_state : "—";
-  state.classList.toggle("unavailable", !stateValid);
+  displayNumber("victron-ac-out", data.victron_ac_w);
+  displayNumber("victron-total", data.victron_total_w);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);
@@ -169,9 +167,9 @@ function render(data, disconnected = false) {
 
   const status = byId("data-status");
   const fields = [grid, data.loads_w, solar, data.smartsolar_w,
-    data.victron_soc, data.solaredge_soc];
-  const any = fields.some(isNumber) || stateValid;
-  const complete = fields.every(isNumber) && stateValid;
+    data.victron_soc, data.solaredge_soc, data.victron_ac_w, data.victron_total_w];
+  const any = fields.some(isNumber);
+  const complete = fields.every(isNumber);
   status.textContent = disconnected ? "CONNECTION LOST" :
     !data.mqtt_connected ? "MQTT OFFLINE" :
     !any ? "WAITING FOR DATA" : complete ? "LIVE DATA" : "PARTIAL DATA";

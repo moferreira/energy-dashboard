@@ -226,6 +226,7 @@ __marimo__/
 /config/dashboard.json
 /config/dashboard.json.pre-v0.4
 /config/mqtt_topics.json
+/config/mqtt_topics.json.pre-v0.5
 /config/*.local.json
 # Legacy private directory (keep ignored during migration)
 /privado/

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.4.2">
-  <script defer src="dashboard.js?v=0.4.2"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.5">
+  <script defer src="dashboard.js?v=0.5"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -97,8 +97,16 @@
         <h2 class="label" id="victron-label">Victron</h2>
         <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-inverter"/></svg>
       </div>
-      <div class="inverter-state unavailable">—</div>
-      <div class="caption">MultiPlus-II</div>
+      <div class="victron-readings">
+        <div class="victron-reading" id="victron-ac-out">
+          <span class="caption">AC Out</span>
+          <div class="victron-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+        </div>
+        <div class="victron-reading" id="victron-total">
+          <span class="caption">Total</span>
+          <div class="victron-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+        </div>
+      </div>
     </section>
 
     <section class="card" id="ac-loads" aria-labelledby="ac-loads-label">

@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import unittest
 from dashboard import Store, parse_mapping, read_source
+from migrate_topics import LEGACY_DEFAULTS, upgraded_mapping
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "config" / "mqtt_topics.json.example"
 PREFIX = "power_production/"
@@ -40,15 +41,44 @@ class DashboardTests(unittest.TestCase):
         self.ingest("solaredge/inv1_power_kw", 0)
         self.assertEqual(self.store.snapshot()["solaredge_ac_w"], 2200)
 
+    def test_victron_and_home_power(self):
+        self.store.ingest("power_data/home_power", {"value": 15440, "scale": 10, "unit": "W"})
+        self.ingest("victron/load_power", 105)
+        self.ingest("victron/total_power", 238)
+        data = self.store.snapshot()
+        self.assertEqual(data["loads_w"], 1544)
+        self.assertEqual(data["victron_ac_w"], 105)
+        self.assertEqual(data["victron_total_w"], 238)
+        self.ingest("victron/total_power", -500)
+        self.assertEqual(self.store.snapshot()["victron_total_w"], -500)
+        self.assertEqual(self.store.snapshot()["victron_ac_w"], 105)
+        self.ingest("victron/load_power", -30)
+        self.assertEqual(self.store.snapshot()["victron_ac_w"], -30)
+
+    def test_mapping_upgrade_preserves_local_choices(self):
+        current = dict(self.mapping)
+        current.update(LEGACY_DEFAULTS)
+        del current["victron_total_w"]
+        custom = {"topic": "custom/load", "field": None, "multiplier": 1}
+        current["loads_w"] = custom
+        updated = upgraded_mapping(current, self.mapping)
+        self.assertEqual(updated["loads_w"], custom)
+        self.assertEqual(updated["victron_ac_w"], self.mapping["victron_ac_w"])
+        self.assertEqual(updated["victron_total_w"], self.mapping["victron_total_w"])
+        self.assertEqual(upgraded_mapping(updated, self.mapping), updated)
+        current["victron_ac_w"] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)["victron_ac_w"])
+        self.assertEqual(upgraded_mapping(LEGACY_DEFAULTS, self.mapping)["loads_w"],
+                         self.mapping["loads_w"])
+
     def test_nested_scaled_aggregate(self):
+        custom = Store({}, {"loads_w": LEGACY_DEFAULTS["loads_w"]})
+        custom.set_connected(True)
         def w(value):
             return {"value": value, "scale": 10, "unit": "W"}
-        self.ingest("power_data", {"home_importing_power": w(19727),
-                    "home_exporting_power": w(0), "victron_exporting_power": w(20082),
-                    "victron_importing_power": w(1000)})
-        data = self.store.snapshot()
-        self.assertAlmostEqual(data["loads_w"], 1972.7)
-        self.assertAlmostEqual(data["victron_ac_w"], 1908.2)
+        custom.ingest(PREFIX + "power_data", {"home_importing_power": w(19727),
+                      "home_exporting_power": w(0)})
+        self.assertAlmostEqual(custom.snapshot()["loads_w"], 1972.7)
 
     def test_invalid_stale_retained_and_disconnect(self):
         self.ingest("victron/smartsolar/power_kw", 0.8, retained=True)

@@ -56,9 +56,10 @@ fi
 chown root:energy-dashboard "$CONFIG"
 chmod 0640 "$CONFIG"
 
-# Validate configuration and run the unit tests before changing the deployment.
-python3 "$REPO/backend/dashboard.py" --config "$CONFIG" --topics "$TOPICS" --check-config
+# Run tests before migrating the local mapping and validating the deployment.
 PYTHONPATH="$REPO/backend" python3 -m unittest discover -s "$REPO/tests" -v
+python3 "$REPO/backend/migrate_topics.py" "$TOPICS" "$REPO/config/mqtt_topics.json.example"
+python3 "$REPO/backend/dashboard.py" --config "$CONFIG" --topics "$TOPICS" --check-config
 
 # Remove obsolete mapping options after validation; retain a protected backup.
 python3 - "$CONFIG" <<'PY'
@@ -153,7 +154,7 @@ for file in index.html dashboard.css dashboard.js; do
     curl --noproxy '*' --fail --silent --show-error --max-time 10 \
         "http://127.0.0.1/$file" | cmp -s - "$WEB_ROOT/$file"
 done
-echo "=== Dashboard v0.4 installed successfully ==="
+echo "=== Dashboard v0.5 installed successfully ==="
 echo "MQTT service: energy-dashboard.service"
 echo "Private configuration: $CONFIG"
 echo "MQTT mapping: $TOPICS"

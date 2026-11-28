@@ -2,10 +2,11 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.4 — configurable MQTT mapping
+## v0.5 — Victron AC readings
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
-display live measurements received over MQTT. The six solid connections have
+display live measurements received over MQTT. The Victron card shows signed AC
+Out and Total readings in watts. The solid connections have
 static arrows; no animations, controls, automatic demo scenarios or historical
 database are used. Missing or expired data is shown as a grey dash and unknown
 flows have no arrow. MQTT disconnect clears all readings immediately.
@@ -55,7 +56,10 @@ The backend binds to 127.0.0.1:8765 and serves SSE at /api/events via Apache.
 
 All MQTT topic names are defined in config/mqtt_topics.json.example. The installer
 copies this template to /opt/energy-dashboard/config/mqtt_topics.json only if
-the destination does not exist. Edit that deployed file, then restart:
+the destination does not exist. On upgrade to v0.5 it replaces only the exact
+legacy AC load and Victron AC defaults, adds missing readings, and retains
+custom mappings and a protected mqtt_topics.json.pre-v0.5 backup.
+Edit that deployed file, then restart:
 
 ```bash
 nano /opt/energy-dashboard/config/mqtt_topics.json
@@ -84,17 +88,18 @@ without subscribing until its measurement semantics are confirmed.
 | solaredge_soc | energy/battery/solaredge/soc, field soc |
 | smartsolar_w | victron/smartsolar/power_kw multiplied by 1000 |
 | solaredge_ac_w | Sum of solaredge/inv1_power_kw and solaredge/inv2_power_kw, multiplied by 1000 |
-| loads_w | power_data: home importing power minus exporting power |
-| victron_ac_w | power_data: Victron exporting power minus importing power |
+| loads_w | power_data/home_power, field value (Home Assistant total load) |
+| victron_ac_w | victron/load_power (signed AC Out; also drives the AC output arrow) |
+| victron_total_w | victron/total_power (signed AC Out minus AC In) |
 | victron_dc_w | Not configured |
-| victron_state | Not configured |
+| victron_state | Optional legacy field; no longer displayed |
 | victron_battery_charge_w | victron/battery_power; disabled until sign and units are confirmed |
 | solaredge_battery_discharge_w | solaredge/battery_power_kw; disabled until sign is confirmed |
 
-The template includes the full power_production/ prefix in each topic.
-The aggregate power_data topic was absent from the sample capture, so AC
-loads and the Victron AC arrow remain unavailable until that topic arrives
-or a suitable alternative is mapped. SolarEdge AC output includes any
+Production topics use the full power_production/ prefix. The Home Assistant
+load topic is published directly to the dashboard broker, without that prefix.
+Positive Victron Total means net DC-to-AC conversion; negative means net AC
+absorption. AC Out is a separate measurement and determines the AC output arrow. SolarEdge AC output includes any
 battery contribution and is not gross PV production. Verify the grid sign
 against actual import/export. For Victron DC flow, map a direct measurement
 or a sum of verified sources (SmartSolar output minus net battery charge,

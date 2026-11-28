@@ -5,36 +5,20 @@
     "multiplier": 1
   },
   "loads_w": {
-    "sources": [
-      {
-        "topic": "power_production/power_data",
-        "field": "home_importing_power.value",
-        "multiplier": 1,
-        "unit": "W"
-      },
-      {
-        "topic": "power_production/power_data",
-        "field": "home_exporting_power.value",
-        "multiplier": -1,
-        "unit": "W"
-      }
-    ]
+    "topic": "power_data/home_power",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "W"
   },
   "victron_ac_w": {
-    "sources": [
-      {
-        "topic": "power_production/power_data",
-        "field": "victron_exporting_power.value",
-        "multiplier": 1,
-        "unit": "W"
-      },
-      {
-        "topic": "power_production/power_data",
-        "field": "victron_importing_power.value",
-        "multiplier": -1,
-        "unit": "W"
-      }
-    ]
+    "topic": "power_production/victron/load_power",
+    "field": null,
+    "multiplier": 1
+  },
+  "victron_total_w": {
+    "topic": "power_production/victron/total_power",
+    "field": null,
+    "multiplier": 1
   },
   "victron_soc": {
     "topic": "power_production/energy/battery/victron/soc",

@@ -139,6 +139,7 @@ function render(data, disconnected = false) {
   const grid = data.grid_w;
   const solar = data.solaredge_ac_w;
   displayNumber("grid", grid, true);
+  byId("grid").dataset.flow = direction(grid);
   displayNumber("ac-loads", data.loads_w);
   displayNumber("solaredge", solar, true);
   displayNumber("smartsolar", data.smartsolar_w);

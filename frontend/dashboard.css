@@ -239,3 +239,6 @@ span.connection[data-direction="reverse"]::after {
   .victron-value { font-size: 1rem; }
   .victron-value .unit { font-size: .7rem; }
 }
+
+/* Highlight grid import without changing the unit, caption or other readings. */
+#grid[data-flow="forward"] .reading { color: #ff626b; }

@@ -11,7 +11,8 @@ fi
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 APP=/opt/energy-dashboard
 WEB_ROOT=/var/www/html
-CONFIG="$APP/privado/dashboard.json"
+CONFIG="$APP/config/dashboard.json"
+LEGACY_CONFIG="$APP/privado/dashboard.json"
 
 if [[ ! -d "$WEB_ROOT" ]]; then
     echo "ERROR: Apache2 document root does not exist: $WEB_ROOT" >&2
@@ -25,7 +26,18 @@ if ! id energy-dashboard >/dev/null 2>&1; then
         --shell /usr/sbin/nologin energy-dashboard
 fi
 install -d -o root -g root -m 0755 "$APP"
-install -d -o root -g energy-dashboard -m 0750 "$APP/privado"
+install -d -o root -g energy-dashboard -m 0750 "$APP/config"
+
+# Preserve existing credentials when upgrading from the previous directory layout.
+# Retain the old file for rollback; never replace an existing configuration.
+if [[ ! -e "$CONFIG" && -f "$LEGACY_CONFIG" ]]; then
+    install -o root -g energy-dashboard -m 0640 "$LEGACY_CONFIG" "$CONFIG"
+    echo "Existing configuration migrated to: $CONFIG"
+    echo "Previous configuration retained for rollback."
+elif [[ -f "$LEGACY_CONFIG" && -f "$CONFIG" ]] && ! cmp -s "$LEGACY_CONFIG" "$CONFIG"; then
+    echo "NOTICE: Both configuration files exist and differ. Using $CONFIG."
+fi
+
 if [[ ! -e "$CONFIG" ]]; then
     install -o root -g energy-dashboard -m 0640 "$REPO/config/dashboard.json.example" "$CONFIG"
     echo "Private configuration created: $CONFIG"
@@ -95,6 +107,6 @@ for file in index.html dashboard.css dashboard.js; do
     curl --noproxy '*' --fail --silent --show-error --max-time 10 \
         "http://127.0.0.1/$file" | cmp -s - "$WEB_ROOT/$file"
 done
-echo "=== Dashboard v0.3 installed successfully ==="
+echo "=== Dashboard v0.3.1 installed successfully ==="
 echo "MQTT service: energy-dashboard.service"
 echo "Private configuration: $CONFIG"

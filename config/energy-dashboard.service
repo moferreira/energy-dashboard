@@ -9,7 +9,7 @@ User=energy-dashboard
 Group=energy-dashboard
 WorkingDirectory=/opt/energy-dashboard
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/opt/energy-dashboard/venv/bin/python /opt/energy-dashboard/dashboard.py --config /opt/energy-dashboard/privado/dashboard.json
+ExecStart=/opt/energy-dashboard/venv/bin/python /opt/energy-dashboard/dashboard.py --config /opt/energy-dashboard/config/dashboard.json
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true

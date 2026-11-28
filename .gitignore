@@ -222,5 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Private deployment configuration
-privado/
+# Private deployment configuration (never commit live credentials)
+/config/dashboard.json
+/config/*.local.json
+# Legacy private directory (keep ignored during migration)
+/privado/

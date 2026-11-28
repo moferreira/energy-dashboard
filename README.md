@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.3 — MQTT integration
+## v0.3.1 — MQTT integration
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The six solid connections have
@@ -22,14 +22,22 @@ git pull --ff-only
 ```
 
 On the first invocation the script creates
-/opt/energy-dashboard/privado/dashboard.json and stops, leaving the old page
+/opt/energy-dashboard/config/dashboard.json and stops, leaving the old page
 intact. Edit that file locally, then rerun the installer. It runs Python unit
 tests, creates a venv, installs Paho MQTT, configures systemd and Apache,
 tests SSE through Apache and finally deploys only the public frontend files
 to /var/www/html. It never overwrites the private configuration.
 
+The repository's config/ directory contains versioned templates and service
+configuration. The deployed /opt/energy-dashboard/config/ directory contains
+the actual private dashboard.json, owned by root:energy-dashboard with mode
+0640; the directory has mode 0750. If upgrading an earlier installation,
+the installer copies the legacy configuration to the new location only if the
+new file does not exist. The old file remains available for rollback and can
+be removed manually after validating the new deployment.
+
 ```bash
-nano /opt/energy-dashboard/privado/dashboard.json
+nano /opt/energy-dashboard/config/dashboard.json
 ./install_dashboard.sh
 systemctl status energy-dashboard
 journalctl -u energy-dashboard -n 50 --no-pager
@@ -89,7 +97,14 @@ the inverter DC port direction.
 ## Security and deployment
 
 The source repository is separate from the deployed site. Never commit
-credentials, internal network addresses or private config. The private
-directory is ignored by Git and readable only by root and the service group.
+credentials, internal network addresses or private config. The deployed configuration is outside the Git repository and readable only
+by root and the service group. A local config/dashboard.json is also ignored
+by Git.
 Backend runs as an unprivileged user under systemd. Apache serves only
 frontend files and proxies the read-only local API.
+
+## Language convention
+
+Use English throughout the project: source code, comments, documentation,
+file and directory names, identifiers, user interface text, log messages,
+error messages and commit messages.

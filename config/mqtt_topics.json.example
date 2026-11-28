@@ -71,5 +71,19 @@
     "field": "value",
     "multiplier": 1,
     "unit": "%"
+  },
+  "forecast_today_kwh_m2": {
+    "topic": "power_production/power_data/forecast/today",
+    "field": "values",
+    "multiplier": 1,
+    "unit": "W/m²",
+    "stale_after_seconds": 7200
+  },
+  "forecast_tomorrow_kwh_m2": {
+    "topic": "power_production/power_data/forecast/tomorrow",
+    "field": "values",
+    "multiplier": 1,
+    "unit": "W/m²",
+    "stale_after_seconds": 7200
   }
 }

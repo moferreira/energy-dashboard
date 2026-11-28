@@ -288,3 +288,14 @@ span.connection[data-direction="reverse"]::after {
 @media (max-width: 36rem) {
   .information-panels { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Irradiation uses a longer unit; keep the two columns readable. */
+#solar-forecast .info-value .unit { font-size: .75rem; }
+#solar-forecast .info-reading .caption { font-size: 1.1rem; }
+@media (min-width: 60rem) and (max-width: 77rem) {
+  #solar-forecast .info-reading .caption { font-size: .9rem; }
+  #solar-forecast .info-value .unit { font-size: .7rem; }
+}
+@media (max-width: 59.999rem) {
+  #solar-forecast .info-reading .caption { font-size: .85rem; }
+}

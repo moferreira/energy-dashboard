@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only MQTT subscriber and local SSE server for the energy dashboard."""
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
@@ -15,7 +15,9 @@ FIELDS = (
     "grid_w", "loads_w", "victron_ac_w", "victron_total_w", "victron_soc", "solaredge_soc",
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
     "victron_battery_charge_w", "solaredge_battery_discharge_w", "victron_min_soc",
+    "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2",
 )
+FORECAST_FIELDS = ("forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2")
 
 
 def number(value):
@@ -46,6 +48,44 @@ def stored_energy(soc, capacity):
     if soc is None or capacity is None:
         return None
     return number(capacity * (soc / 100))
+
+
+def forecast_date(field):
+    """The producer's daily arrays are aligned to midnight UTC."""
+    offset = 1 if field == "forecast_tomorrow_kwh_m2" else 0
+    return (datetime.now(timezone.utc).date() + timedelta(days=offset)).isoformat()
+
+
+def read_forecast(payload, source, field):
+    """Integrate one complete day of mean irradiance into kWh/m²."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("timestamp"), str):
+        return None
+    day = forecast_date(field)
+    if payload.get("date") != day or payload.get("unit") != "W/m²":
+        return None
+    try:
+        start = datetime.fromisoformat(payload["start"])
+    except (KeyError, ValueError, TypeError):
+        return None
+    if start.tzinfo is None or start.utcoffset() != timedelta(0) or (
+            start.isoformat() != day + "T00:00:00+00:00"):
+        return None
+    interval = number(payload.get("interval"))
+    scale = number(payload.get("scale"))
+    values = payload.get(source["field"])
+    if (interval is None or interval <= 0 or scale is None or scale <= 0
+            or not isinstance(values, list) or not values
+            or len(values) * interval != 86400):
+        return None
+    samples = [number(value) for value in values]
+    if any(value is None or value < 0 for value in samples):
+        return None
+    try:
+        energy = number(math.fsum(samples) / scale * (interval / 3600)
+                        / 1000 * source.get("multiplier", 1))
+    except OverflowError:
+        return None
+    return (energy, day) if energy is not None and energy >= 0 else None
 
 
 def source_age(payload, max_age):
@@ -100,16 +140,22 @@ def parse_mapping(mapping):
         if not isinstance(rule, dict) or type(rule.get("enabled", True)) is not bool:
             raise ValueError("Invalid mapping for " + field)
         if "sources" in rule:
-            if set(rule) - {"sources", "max_skew_seconds", "enabled"}:
+            if set(rule) - {"sources", "max_skew_seconds", "enabled", "stale_after_seconds"}:
                 raise ValueError("Invalid sum options for " + field)
             sources = rule["sources"]
         else:
-            if set(rule) - {"topic", "field", "multiplier", "unit", "enabled"}:
+            if set(rule) - {"topic", "field", "multiplier", "unit", "enabled", "stale_after_seconds"}:
                 raise ValueError("Invalid source options for " + field)
-            sources = [{k: v for k, v in rule.items() if k != "enabled"}]
+            sources = [{k: v for k, v in rule.items() if k not in ("enabled", "stale_after_seconds")}]
+        if "stale_after_seconds" in rule:
+            age = number(rule["stale_after_seconds"])
+            if age is None or not 5 <= age <= 86400:
+                raise ValueError("Invalid freshness limit for " + field)
         skew = number(rule.get("max_skew_seconds", 10))
         if not isinstance(sources, list) or not sources or skew is None or not 0 <= skew <= 3600:
             raise ValueError("Invalid sources or time skew for " + field)
+        if field in FORECAST_FIELDS and len(sources) != 1:
+            raise ValueError("Forecast requires a single source")
         if field == "victron_state" and len(sources) != 1:
             raise ValueError("Victron state requires a single source")
         for source in sources:
@@ -125,6 +171,8 @@ def parse_mapping(mapping):
                 raise ValueError("Invalid multiplier for " + field)
             if "unit" in source and (not isinstance(source["unit"], str) or path is None):
                 raise ValueError("Invalid source unit for " + field)
+            if field in FORECAST_FIELDS and (path != "values" or source.get("unit") != "W/m²" or multiplier <= 0):
+                raise ValueError("Forecast requires the values array and W/m² unit")
             if field == "victron_state" and (multiplier != 1 or "unit" in source):
                 raise ValueError("Invalid text source for " + field)
         if rule.get("enabled", True):
@@ -164,6 +212,8 @@ class Store:
         self.max_age = cfg.get("stale_after_seconds", 180)
         self.capacities = battery_capacities(cfg)
         self.rules = parse_mapping(mapping)
+        self.field_max_age = {field: mapping[field].get("stale_after_seconds", self.max_age)
+                              for field in self.rules}
         self.by_topic = {}
         for field, (sources, _) in self.rules.items():
             for index, source in enumerate(sources):
@@ -180,18 +230,19 @@ class Store:
     def ingest(self, topic, payload, retained=False):
         if retained or topic not in self.by_topic:
             return
-        age = source_age(payload, self.max_age)
-        if age is None:
-            return
-        stamp = time.monotonic() - age
-        updates = [
-            ((field, index), read_source(payload, source, field == "victron_state"))
-            for field, index, source in self.by_topic[topic]
-        ]
+        updates = []
+        for field, index, source in self.by_topic[topic]:
+            age = source_age(payload, self.field_max_age[field])
+            if age is None:
+                continue
+            stamp = time.monotonic() - age
+            value = (read_forecast(payload, source, field) if field in FORECAST_FIELDS
+                     else read_source(payload, source, field == "victron_state"))
+            updates.append(((field, index), value, stamp))
         with self.lock:
             if not self.connected:
                 return
-            for key, value in updates:
+            for key, value, stamp in updates:
                 previous = self.values.get(key)
                 if previous is None or stamp >= previous[1]:
                     self.values[key] = (value, stamp)
@@ -201,7 +252,7 @@ class Store:
         with self.lock:
             connected = self.connected
             fresh = {key: (value, stamp) for key, (value, stamp) in self.values.items()
-                     if connected and now - stamp <= self.max_age and value is not None}
+                     if connected and now - stamp <= self.field_max_age[key[0]] and value is not None}
         result = dict.fromkeys(FIELDS)
         for field, (sources, skew) in self.rules.items():
             items = [fresh.get((field, index)) for index in range(len(sources))]
@@ -209,6 +260,11 @@ class Store:
                 continue
             stamps = [item[1] for item in items]
             if max(stamps) - min(stamps) > skew:
+                continue
+            if field in FORECAST_FIELDS:
+                energy, day = items[0][0]
+                if day == forecast_date(field):
+                    result[field] = energy
                 continue
             value = items[0][0] if field == "victron_state" else number(sum(item[0] for item in items))
             if value is None:

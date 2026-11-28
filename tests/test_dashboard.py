@@ -1,9 +1,10 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import time
 import unittest
-from dashboard import Store, parse_mapping, read_source, battery_capacities
+from unittest.mock import patch
+from dashboard import Store, parse_mapping, read_source, battery_capacities, forecast_date
 from migrate_config import upgraded_config
 from migrate_topics import LEGACY_DEFAULTS, upgraded_mapping
 
@@ -19,6 +20,57 @@ class DashboardTests(unittest.TestCase):
 
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
+
+    def test_solar_forecast(self):
+        today = [0,0,0,0,0,0,0,5,81,203,325,445,446,417,318,184,63,1,0,0,0,0,0,0]
+        tomorrow = [0,0,0,0,0,0,0,5,79,201,322,368,339,241,172,125,55,1,0,0,0,0,0,0]
+        for day, samples, expected in (("today", today, 2.488),
+                                       ("tomorrow", tomorrow, 1.908)):
+            field = "forecast_" + day + "_kwh_m2"
+            topic = PREFIX + "power_data/forecast/" + day
+            date = forecast_date(field)
+            payload = {"timestamp": (datetime.now(timezone.utc) - timedelta(minutes=45)).isoformat(),
+                       "date": date, "start": date + "T00:00:00Z",
+                       "interval": 3600, "scale": 1, "unit": "W/m²",
+                       "values": samples}
+            self.assertIn(topic, self.store.topics)
+            self.store.ingest(topic, payload)
+            self.assertAlmostEqual(self.store.snapshot()[field], expected)
+            self.store.ingest(topic, dict(payload, values=[v * 10 for v in samples], scale=10))
+            self.assertAlmostEqual(self.store.snapshot()[field], expected)
+            self.store.ingest(topic, dict(payload, interval=1800,
+                              values=[v for v in samples for _ in range(2)]))
+            self.assertAlmostEqual(self.store.snapshot()[field], expected)
+            self.store.ingest(topic, dict(payload, values=[0] * 24))
+            self.assertEqual(self.store.snapshot()[field], 0)
+            for invalid in (dict(payload, values=samples[:-1]),
+                            dict(payload, values=[None] * 24),
+                            dict(payload, values=[-1] * 24),
+                            dict(payload, unit="W"), dict(payload, scale=0),
+                            dict(payload, date="2000-01-01"),
+                            dict(payload, start=date + "T01:00:00Z")):
+                self.store.ingest(topic, invalid)
+                self.assertIsNone(self.store.snapshot()[field])
+            self.store.ingest(topic, payload)
+            with patch("dashboard.forecast_date", return_value="2000-01-01"):
+                self.assertIsNone(self.store.snapshot()[field])
+            self.store.values[(field, 0)] = ((expected, date), time.monotonic() - 7201)
+            self.assertIsNone(self.store.snapshot()[field])
+            self.store.set_connected(False)
+            self.store.set_connected(True)
+        self.store.ingest(PREFIX + "victron/grid_power", -100)
+        self.store.values[("grid_w", 0)] = (-100, time.monotonic() - 181)
+        self.assertIsNone(self.store.snapshot()["grid_w"])
+
+    def test_forecast_mapping_upgrade(self):
+        current = dict(self.mapping)
+        for day in ("today", "tomorrow"):
+            del current["forecast_" + day + "_kwh_m2"]
+        self.assertEqual(upgraded_mapping(current, self.mapping), self.mapping)
+        current["forecast_today_kwh_m2"] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)["forecast_today_kwh_m2"])
+        with self.assertRaises(ValueError):
+            parse_mapping({"grid_w": {"topic": "grid", "stale_after_seconds": -1}})
 
     def test_minimum_reserve(self):
         store = Store({"battery_capacity_kwh": {"solaredge": 9, "victron": 32}},

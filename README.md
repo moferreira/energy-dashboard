@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.7 — minimum battery reserve
+## v0.8 — daily solar irradiation forecast
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card shows signed AC
@@ -13,7 +13,8 @@ flows have no arrow. MQTT disconnect clears all readings immediately.
 
 An independent information row below the electrical diagram shows stored
 energy in each battery and their combined total, in kWh. A second card shows
-tomorrow's minimum Victron reserve in percent and kWh. Additional cards
+tomorrow's minimum Victron reserve in percent and kWh. A third card shows
+today's and tomorrow's daily solar irradiation forecast in kWh/m². Additional cards
 can be added without wiring connections.
 
 ## Installation on Debian 13 / Apache2
@@ -89,7 +90,8 @@ copies this template to /opt/energy-dashboard/config/mqtt_topics.json only if
 the destination does not exist. On upgrade to v0.5 it replaces only the exact
 legacy AC load and Victron AC defaults, adds missing readings, and retains
 custom mappings. On upgrade to v0.7 it also adds the missing minimum-reserve
-mapping and retains a protected mqtt_topics.json.pre-v0.7 backup when changed.
+mapping. On upgrade to v0.8 it adds the two forecast mappings and retains a
+protected mqtt_topics.json.pre-v0.8 backup when changed.
 Edit that deployed file, then restart:
 
 ```bash
@@ -106,9 +108,21 @@ converts kW to W; -1 reverses a sign. An optional unit checks the enclosing
 JSON unit. The state field accepts a single text source. All sources in a sum
 must be fresh and their timestamps must be within max_skew_seconds (default 10).
 No missing value is replaced by zero. Retained messages are ignored; the
-default freshness is 180 seconds. Timestamps are UTC; scalar messages use
+default freshness is 180 seconds. A mapping can override it with
+stale_after_seconds; the two solar forecasts use 7200 seconds. Timestamps are UTC; scalar messages use
 their reception time. An enabled: false source documents an available topic
 without subscribing until its measurement semantics are confirmed.
+
+### Daily solar forecast
+
+Each forecast message contains a UTC date, midnight start, interval in seconds,
+scale, unit W/m² and a complete array of mean irradiance values. The backend
+integrates the array as sum(values) / scale * interval / 3600 / 1000.
+The result is incident solar energy in kWh/m², not PV electrical production.
+Only full UTC days with the expected date, finite nonnegative samples and valid
+units are displayed. Values expire after two hours or when the UTC date no
+longer matches the Today or Tomorrow label. The frontend shows two decimals.
+No retained MQTT messages or Home Assistant changes are required.
 
 ### Initial mapping
 
@@ -117,6 +131,8 @@ without subscribing until its measurement semantics are confirmed.
 | grid_w | victron/grid_power (W; assumes positive import) |
 | victron_soc | energy/battery/victron/soc, field soc |
 | victron_min_soc | solar_forecast/tomorrow/min_soc, field value (%) |
+| forecast_today_kwh_m2 | power_data/forecast/today, integrate values |
+| forecast_tomorrow_kwh_m2 | power_data/forecast/tomorrow, integrate values |
 | solaredge_soc | energy/battery/solaredge/soc, field soc |
 | smartsolar_w | victron/smartsolar/power_kw multiplied by 1000 |
 | solaredge_ac_w | Sum of solaredge/inv1_power_kw and solaredge/inv2_power_kw, multiplied by 1000 |

@@ -161,6 +161,8 @@ function render(data, disconnected = false) {
   displayNumber("total-energy", data.total_energy_kwh, false, 1);
   displayNumber("reserve-soc", data.victron_min_soc, false, 1);
   displayNumber("reserve-energy", data.victron_min_energy_kwh, false, 1);
+  displayNumber("forecast-today", data.forecast_today_kwh_m2, false, 2);
+  displayNumber("forecast-tomorrow", data.forecast_tomorrow_kwh_m2, false, 2);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);

@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.5 — Victron AC readings
+## v0.6 — stored battery energy
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card shows signed AC
@@ -10,6 +10,10 @@ Out and Total readings in watts. The solid connections have
 static arrows; no animations, controls, automatic demo scenarios or historical
 database are used. Missing or expired data is shown as a grey dash and unknown
 flows have no arrow. MQTT disconnect clears all readings immediately.
+
+An independent information row below the electrical diagram shows stored
+energy in each battery and their combined total, in kWh. Additional cards
+can be added without wiring connections.
 
 ## Installation on Debian 13 / Apache2
 
@@ -51,6 +55,25 @@ should have subscribe-only permissions. The broker is on the receiving side
 of the data diode. The dashboard never publishes MQTT messages or connects to
 the isolated production network. The browser only connects to Apache.
 The backend binds to 127.0.0.1:8765 and serves SSE at /api/events via Apache.
+
+## Battery capacities
+
+The private dashboard.json contains:
+
+```json
+"battery_capacity_kwh": {
+  "solaredge": 9.0,
+  "victron": 32.0
+}
+```
+
+The installer adds missing capacities on upgrade, retains existing values
+and broker settings, and creates a protected dashboard.json.pre-v0.6 backup.
+The backend estimates stored energy as usable capacity multiplied by SoC / 100.
+The total is calculated before rounding; the frontend displays one decimal.
+An unavailable SoC or capacity makes its energy and the combined total
+unavailable. The estimate does not deduct a separately configured operating
+reserve or account for conversion losses. No additional MQTT topics are needed.
 
 ## MQTT input
 

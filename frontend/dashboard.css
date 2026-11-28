@@ -18,7 +18,8 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   grid-template-areas:
     "heading se-battery solar"
     "grid victron loads"
-    ". battery smartsolar";
+    ". battery smartsolar"
+    "info info info";
   grid-auto-rows: minmax(11.25rem, auto);
   column-gap: var(--column-gap);
   row-gap: var(--row-gap);
@@ -104,7 +105,8 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
       "grid heading"
       "victron loads"
       "battery solar"
-      "smartsolar se-battery";
+      "smartsolar se-battery"
+      "info info";
     grid-auto-rows: minmax(9rem, auto);
     max-width: 44rem;
     padding: 1rem;
@@ -242,3 +244,48 @@ span.connection[data-direction="reverse"]::after {
 
 /* Highlight grid import without changing the unit, caption or other readings. */
 #grid[data-flow="forward"] .reading { color: #ff626b; }
+
+/* Independent information row, with the same cards but no electrical links. */
+.information-panels {
+  grid-area: info;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--row-gap) var(--column-gap);
+  align-items: stretch;
+}
+.information-card { min-height: 11.25rem; }
+.info-readings { display: grid; gap: .45rem; }
+.info-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .35rem;
+}
+.info-reading .caption { white-space: nowrap; }
+.info-value {
+  font-size: 1.65rem;
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.info-value .unit { font-size: .9rem; }
+.info-total { border-top: 1px solid #2b435a; padding-top: .5rem; }
+.info-total .caption { font-weight: 650; color: #d3e2ef; }
+.info-total .info-value { font-size: 1.85rem; }
+@media (min-width: 60rem) and (max-width: 77rem) {
+  .info-value { font-size: 1.3rem; }
+  .info-total .info-value { font-size: 1.5rem; }
+  .info-value .unit { font-size: .8rem; }
+}
+@media (max-width: 59.999rem) {
+  .information-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .information-card { min-height: 9rem; }
+  .info-value { font-size: 1.2rem; }
+  .info-total .info-value { font-size: 1.35rem; }
+  .info-value .unit { font-size: .75rem; }
+}
+@media (max-width: 36rem) {
+  .information-panels { grid-template-columns: minmax(0, 1fr); }
+}

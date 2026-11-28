@@ -28,6 +28,26 @@ def number(value):
     return value if math.isfinite(value) else None
 
 
+def battery_capacities(cfg):
+    """Validate configured usable capacities; absent capacities stay unknown."""
+    capacities = cfg.get("battery_capacity_kwh", {})
+    if not isinstance(capacities, dict) or set(capacities) - {"solaredge", "victron"}:
+        raise ValueError("Invalid battery_capacity_kwh configuration")
+    result = {}
+    for battery, capacity in capacities.items():
+        value = number(capacity)
+        if value is None or value <= 0:
+            raise ValueError("Invalid battery capacity for " + battery)
+        result[battery] = value
+    return result
+
+
+def stored_energy(soc, capacity):
+    if soc is None or capacity is None:
+        return None
+    return number(capacity * (soc / 100))
+
+
 def source_age(payload, max_age):
     """Use the source timestamp when present, otherwise the reception time."""
     if not isinstance(payload, dict) or "timestamp" not in payload:
@@ -65,6 +85,7 @@ def load_config(path):
     max_age = number(cfg.get("stale_after_seconds", 180))
     if max_age is None or not 5 <= max_age <= 3600:
         raise ValueError("stale_after_seconds must be between 5 and 3600")
+    battery_capacities(cfg)
     return cfg
 
 
@@ -141,6 +162,7 @@ class Store:
         self.connected = False
         self.values = {}
         self.max_age = cfg.get("stale_after_seconds", 180)
+        self.capacities = battery_capacities(cfg)
         self.rules = parse_mapping(mapping)
         self.by_topic = {}
         for field, (sources, _) in self.rules.items():
@@ -198,6 +220,12 @@ class Store:
             result[field] = value
         # The net battery charge is an internal measurement, not a display value.
         result.pop("victron_battery_charge_w")
+        for battery in ("solaredge", "victron"):
+            result[battery + "_energy_kwh"] = stored_energy(
+                result[battery + "_soc"], self.capacities.get(battery))
+        energies = (result["solaredge_energy_kwh"], result["victron_energy_kwh"])
+        result["total_energy_kwh"] = number(sum(energies)) if all(
+            energy is not None for energy in energies) else None
         result["mqtt_connected"] = connected
         return result
 

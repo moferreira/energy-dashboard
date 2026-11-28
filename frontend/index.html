@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.5.1">
-  <script defer src="dashboard.js?v=0.5.1"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.6">
+  <script defer src="dashboard.js?v=0.6"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -152,6 +152,28 @@
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
       <div class="caption">DC solar</div>
+    </section>
+    <section class="information-panels" aria-label="Energy information">
+      <section class="card information-card" id="stored-energy" aria-labelledby="stored-energy-label">
+        <div class="card-heading">
+          <h2 class="label" id="stored-energy-label">Stored Energy</h2>
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
+        </div>
+        <div class="info-readings">
+        <div class="info-reading" id="solaredge-energy">
+          <span class="caption">SolarEdge</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
+        </div>
+        <div class="info-reading" id="victron-energy">
+          <span class="caption">Victron</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
+        </div>
+        <div class="info-reading info-total" id="total-energy">
+          <span class="caption">Total</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
+        </div>
+        </div>
+      </section>
     </section>
   </main>
 </body>

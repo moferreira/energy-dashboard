@@ -6,5 +6,9 @@
     "password": "",
     "tls": false
   },
-  "stale_after_seconds": 180
+  "stale_after_seconds": 180,
+  "battery_capacity_kwh": {
+    "solaredge": 9.0,
+    "victron": 32.0
+  }
 }

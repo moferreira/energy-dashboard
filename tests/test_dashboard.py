@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 import time
 import unittest
-from dashboard import Store, parse_mapping, read_source
+from dashboard import Store, parse_mapping, read_source, battery_capacities
+from migrate_config import upgraded_config
 from migrate_topics import LEGACY_DEFAULTS, upgraded_mapping
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "config" / "mqtt_topics.json.example"
@@ -18,6 +19,41 @@ class DashboardTests(unittest.TestCase):
 
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
+
+    def test_stored_energy(self):
+        config = {"battery_capacity_kwh": {"solaredge": 9, "victron": 32}}
+        store = Store(config, self.mapping)
+        store.set_connected(True)
+        self.assertIsNone(store.snapshot()["total_energy_kwh"])
+        store.ingest(PREFIX + "energy/battery/solaredge/soc", {"soc": 97, "unit": "%"})
+        self.assertAlmostEqual(store.snapshot()["solaredge_energy_kwh"], 8.73)
+        self.assertIsNone(store.snapshot()["victron_energy_kwh"])
+        self.assertIsNone(store.snapshot()["total_energy_kwh"])
+        store.ingest(PREFIX + "energy/battery/victron/soc", {"soc": 40, "unit": "%"})
+        self.assertAlmostEqual(store.snapshot()["victron_energy_kwh"], 12.8)
+        self.assertAlmostEqual(store.snapshot()["total_energy_kwh"], 21.53)
+        store.ingest(PREFIX + "energy/battery/victron/soc", {"soc": 0, "unit": "%"})
+        self.assertEqual(store.snapshot()["victron_energy_kwh"], 0)
+        self.assertAlmostEqual(store.snapshot()["total_energy_kwh"], 8.73)
+        store.values[("victron_soc", 0)] = (0, time.monotonic() - 181)
+        self.assertIsNone(store.snapshot()["total_energy_kwh"])
+        store.set_connected(False)
+        self.assertIsNone(store.snapshot()["solaredge_energy_kwh"])
+        self.assertIsNone(store.snapshot()["total_energy_kwh"])
+
+    def test_capacity_upgrade_and_validation(self):
+        defaults = json.loads(TEMPLATE.with_name("dashboard.json.example").read_text())
+        current = {"broker": {"host": "example", "password": "test"},
+                   "battery_capacity_kwh": {"victron": 30}}
+        updated = upgraded_config(current, defaults)
+        self.assertEqual(updated["broker"], current["broker"])
+        self.assertEqual(updated["battery_capacity_kwh"], {"solaredge": 9, "victron": 30})
+        self.assertEqual(upgraded_config(updated, defaults), updated)
+        self.assertEqual(upgraded_config({}, defaults)["battery_capacity_kwh"],
+                         {"solaredge": 9, "victron": 32})
+        for invalid in (0, -1, True, "32", float("inf")):
+            with self.assertRaises(ValueError):
+                battery_capacities({"battery_capacity_kwh": {"victron": invalid}})
 
     def test_confirmed_scalar_and_soc_payloads(self):
         self.ingest("victron/grid_power", -213)

@@ -3,11 +3,12 @@
 const byId = id => document.getElementById(id);
 const isNumber = value => typeof value === "number" && Number.isFinite(value);
 
-function displayNumber(id, value, absolute = false) {
-  const box = byId(id).querySelector(".value, .victron-value");
+function displayNumber(id, value, absolute = false, decimals = 0) {
+  const box = byId(id).querySelector(".value, .victron-value, .info-value");
   const valid = isNumber(value);
   box.querySelector(".reading").textContent = valid
-    ? String(Math.round(absolute ? Math.abs(value) : value))
+    ? (decimals ? (absolute ? Math.abs(value) : value).toFixed(decimals)
+      : String(Math.round(absolute ? Math.abs(value) : value)))
     : "—";
   box.classList.toggle("unavailable", !valid);
 }
@@ -155,6 +156,9 @@ function render(data, disconnected = false) {
 
   displayNumber("victron-ac-out", data.victron_ac_w);
   displayNumber("victron-total", data.victron_total_w);
+  displayNumber("solaredge-energy", data.solaredge_energy_kwh, false, 1);
+  displayNumber("victron-energy", data.victron_energy_kwh, false, 1);
+  displayNumber("total-energy", data.total_energy_kwh, false, 1);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);

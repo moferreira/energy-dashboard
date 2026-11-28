@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Migrate only known legacy defaults and add missing Victron readings."""
+"""Migrate only known legacy defaults and add missing dashboard readings."""
 import json
 import os
 from pathlib import Path
@@ -48,7 +48,7 @@ LEGACY_DEFAULTS = {
 def upgraded_mapping(current, defaults):
     """Preserve custom mappings, including explicitly disabled fields."""
     result = dict(current)
-    for field in ("loads_w", "victron_ac_w", "victron_total_w"):
+    for field in ("loads_w", "victron_ac_w", "victron_total_w", "victron_min_soc"):
         if field not in result or (field in LEGACY_DEFAULTS and
                                   result[field] == LEGACY_DEFAULTS[field]):
             result[field] = defaults[field]
@@ -64,7 +64,7 @@ def migrate(path, template):
     parse_mapping(updated)
     if updated == current:
         return
-    backup = path.with_name(path.name + ".pre-v0.5")
+    backup = path.with_name(path.name + ".pre-v0.7")
     if not backup.exists():
         with backup.open("xb") as target, path.open("rb") as source:
             os.fchmod(target.fileno(), 0o600)

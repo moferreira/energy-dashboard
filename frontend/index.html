@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.6">
-  <script defer src="dashboard.js?v=0.6"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.7">
+  <script defer src="dashboard.js?v=0.7"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -173,6 +173,23 @@
           <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
         </div>
         </div>
+      </section>
+      <section class="card information-card" id="minimum-reserve" aria-labelledby="minimum-reserve-label">
+        <div class="card-heading">
+          <h2 class="label" id="minimum-reserve-label">Minimum Reserve</h2>
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
+        </div>
+        <div class="info-readings">
+          <div class="info-reading" id="reserve-soc">
+            <span class="caption">Victron</span>
+            <div class="info-value unavailable"><span class="reading">—</span><span class="unit percent">%</span></div>
+          </div>
+          <div class="info-reading info-total" id="reserve-energy">
+            <span class="caption">Energy</span>
+            <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
+          </div>
+        </div>
+        <div class="caption">For tomorrow</div>
       </section>
     </section>
   </main>

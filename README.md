@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.6 — stored battery energy
+## v0.7 — minimum battery reserve
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card shows signed AC
@@ -12,7 +12,8 @@ database are used. Missing or expired data is shown as a grey dash and unknown
 flows have no arrow. MQTT disconnect clears all readings immediately.
 
 An independent information row below the electrical diagram shows stored
-energy in each battery and their combined total, in kWh. Additional cards
+energy in each battery and their combined total, in kWh. A second card shows
+tomorrow's minimum Victron reserve in percent and kWh. Additional cards
 can be added without wiring connections.
 
 ## Installation on Debian 13 / Apache2
@@ -73,7 +74,13 @@ The backend estimates stored energy as usable capacity multiplied by SoC / 100.
 The total is calculated before rounding; the frontend displays one decimal.
 An unavailable SoC or capacity makes its energy and the combined total
 unavailable. The estimate does not deduct a separately configured operating
-reserve or account for conversion losses. No additional MQTT topics are needed.
+reserve or account for conversion losses. Stored Energy needs no additional MQTT topics.
+
+The Minimum Reserve card uses solar_forecast/tomorrow/min_soc (JSON value,
+unit %), multiplied by the configured Victron capacity / 100 for kWh.
+This is the reserve target, not the current state of charge. It does not
+include SolarEdge or change the export control. The regular freshness and
+missing-data policy applies.
 
 ## MQTT input
 
@@ -81,7 +88,8 @@ All MQTT topic names are defined in config/mqtt_topics.json.example. The install
 copies this template to /opt/energy-dashboard/config/mqtt_topics.json only if
 the destination does not exist. On upgrade to v0.5 it replaces only the exact
 legacy AC load and Victron AC defaults, adds missing readings, and retains
-custom mappings and a protected mqtt_topics.json.pre-v0.5 backup.
+custom mappings. On upgrade to v0.7 it also adds the missing minimum-reserve
+mapping and retains a protected mqtt_topics.json.pre-v0.7 backup when changed.
 Edit that deployed file, then restart:
 
 ```bash
@@ -108,6 +116,7 @@ without subscribing until its measurement semantics are confirmed.
 | --- | --- |
 | grid_w | victron/grid_power (W; assumes positive import) |
 | victron_soc | energy/battery/victron/soc, field soc |
+| victron_min_soc | solar_forecast/tomorrow/min_soc, field value (%) |
 | solaredge_soc | energy/battery/solaredge/soc, field soc |
 | smartsolar_w | victron/smartsolar/power_kw multiplied by 1000 |
 | solaredge_ac_w | Sum of solaredge/inv1_power_kw and solaredge/inv2_power_kw, multiplied by 1000 |

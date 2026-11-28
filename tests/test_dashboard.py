@@ -20,6 +20,42 @@ class DashboardTests(unittest.TestCase):
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
 
+    def test_minimum_reserve(self):
+        store = Store({"battery_capacity_kwh": {"solaredge": 9, "victron": 32}},
+                      self.mapping)
+        store.set_connected(True)
+        topic = PREFIX + "solar_forecast/tomorrow/min_soc"
+        self.assertIn(topic, store.topics)
+        self.assertIsNone(store.snapshot()["victron_min_energy_kwh"])
+        store.ingest(topic, {"value": 37.5, "unit": "%"})
+        data = store.snapshot()
+        self.assertEqual(data["victron_min_soc"], 37.5)
+        self.assertAlmostEqual(data["victron_min_energy_kwh"], 12)
+        self.assertIsNone(data["victron_soc"])
+        store.ingest(topic, {"value": 0, "unit": "%"})
+        self.assertEqual(store.snapshot()["victron_min_energy_kwh"], 0)
+        for payload in ({"value": 101, "unit": "%"}, {"value": -1, "unit": "%"},
+                        {"value": 20, "unit": "W"}):
+            store.ingest(topic, payload)
+            self.assertIsNone(store.snapshot()["victron_min_soc"])
+            self.assertIsNone(store.snapshot()["victron_min_energy_kwh"])
+        store.ingest(topic, {"value": 250, "scale": 10, "unit": "%"})
+        self.assertEqual(store.snapshot()["victron_min_energy_kwh"], 8)
+        store.values[("victron_min_soc", 0)] = (25, time.monotonic() - 181)
+        self.assertIsNone(store.snapshot()["victron_min_energy_kwh"])
+        store.ingest(topic, {"value": 50, "unit": "%"})
+        store.set_connected(False)
+        self.assertIsNone(store.snapshot()["victron_min_soc"])
+        self.assertIsNone(store.snapshot()["victron_min_energy_kwh"])
+
+    def test_reserve_mapping_upgrade(self):
+        current = dict(self.mapping)
+        del current["victron_min_soc"]
+        self.assertEqual(upgraded_mapping(current, self.mapping)["victron_min_soc"],
+                         self.mapping["victron_min_soc"])
+        current["victron_min_soc"] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)["victron_min_soc"])
+
     def test_stored_energy(self):
         config = {"battery_capacity_kwh": {"solaredge": 9, "victron": 32}}
         store = Store(config, self.mapping)

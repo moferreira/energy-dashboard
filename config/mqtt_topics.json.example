@@ -65,5 +65,11 @@
     "field": null,
     "multiplier": 1000,
     "enabled": false
+  },
+  "victron_min_soc": {
+    "topic": "power_production/solar_forecast/tomorrow/min_soc",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "%"
   }
 }

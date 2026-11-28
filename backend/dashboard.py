@@ -14,7 +14,7 @@ LOG = logging.getLogger("energy-dashboard")
 FIELDS = (
     "grid_w", "loads_w", "victron_ac_w", "victron_total_w", "victron_soc", "solaredge_soc",
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
-    "victron_battery_charge_w", "solaredge_battery_discharge_w",
+    "victron_battery_charge_w", "solaredge_battery_discharge_w", "victron_min_soc",
 )
 
 
@@ -213,7 +213,7 @@ class Store:
             value = items[0][0] if field == "victron_state" else number(sum(item[0] for item in items))
             if value is None:
                 continue
-            if field in ("victron_soc", "solaredge_soc") and not 0 <= value <= 100:
+            if field in ("victron_soc", "solaredge_soc", "victron_min_soc") and not 0 <= value <= 100:
                 continue
             if field in ("loads_w", "smartsolar_w") and value < 0:
                 continue
@@ -226,6 +226,8 @@ class Store:
         energies = (result["solaredge_energy_kwh"], result["victron_energy_kwh"])
         result["total_energy_kwh"] = number(sum(energies)) if all(
             energy is not None for energy in energies) else None
+        result["victron_min_energy_kwh"] = stored_energy(
+            result["victron_min_soc"], self.capacities.get("victron"))
         result["mqtt_connected"] = connected
         return result
 

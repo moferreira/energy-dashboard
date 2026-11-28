@@ -159,6 +159,8 @@ function render(data, disconnected = false) {
   displayNumber("solaredge-energy", data.solaredge_energy_kwh, false, 1);
   displayNumber("victron-energy", data.victron_energy_kwh, false, 1);
   displayNumber("total-energy", data.total_energy_kwh, false, 1);
+  displayNumber("reserve-soc", data.victron_min_soc, false, 1);
+  displayNumber("reserve-energy", data.victron_min_energy_kwh, false, 1);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);

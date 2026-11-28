@@ -94,7 +94,6 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   border-top: var(--line-width) solid currentColor;
   transform: translateY(-50%);
 }
-.unknown-link { border-style: dashed; opacity: .7; }
 
 @media (min-width: 60rem) and (max-width: 77rem) {
   .dashboard { --column-gap: clamp(2rem, 7vw, 6rem); }
@@ -143,7 +142,6 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
     transform: translateX(-50%);
   }
   .grid-victron { top: 100%; bottom: auto; }
-  .se-battery-solar { border-left-style: dashed; }
 }
 
 @media (max-width: 23rem) {
@@ -153,4 +151,43 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   .unit { font-size: 1rem; }
   .label { font-size: .92rem; }
   .icon { flex-basis: 1.45rem; width: 1.45rem; height: 1.45rem; }
+}
+
+/* Static arrowheads, independent of the line and responsive layout.
+   Forward means first named component -> second named component.
+   Unknown and idle connections remain solid, with no arrowhead. */
+.connection {
+  --angle: 0deg;
+  --reverse: 0deg;
+  --arrow-x: 50%;
+  --arrow-y: calc(var(--line-width) / -2);
+}
+.connection[data-direction="reverse"] { --reverse: 180deg; }
+.connection[data-direction="forward"]::after,
+.connection[data-direction="reverse"]::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x);
+  top: var(--arrow-y);
+  width: .9rem;
+  height: .85rem;
+  background: #e0f3ff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translate(-50%, -50%) rotate(calc(var(--angle) + var(--reverse)));
+}
+.solar-loads, .battery-victron {
+  --arrow-x: calc(var(--line-width) / -2);
+  --arrow-y: 50%;
+}
+.solar-loads { --angle: 90deg; }
+.battery-victron { --angle: -90deg; }
+.smartsolar-battery { --angle: 180deg; }
+
+@media (max-width: 59.999rem) {
+  .grid-victron, .solar-loads, .se-battery-solar, .smartsolar-battery {
+    --arrow-x: calc(var(--line-width) / -2);
+    --arrow-y: 50%;
+  }
+  .grid-victron { --angle: 90deg; }
+  .solar-loads, .se-battery-solar, .smartsolar-battery { --angle: -90deg; }
 }

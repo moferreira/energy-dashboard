@@ -38,6 +38,6 @@ for file in index.html dashboard.css; do
         "http://127.0.0.1/$file" | cmp -s - "$WEB_ROOT/$file"
 done
 
-echo "=== Dashboard v0.1.1 installed successfully ==="
+echo "=== Dashboard v0.2 installed successfully ==="
 echo "Document root: $WEB_ROOT"
 echo "Demo mode: simulated values only."

@@ -2,7 +2,7 @@
 
 Real-time solar energy monitoring dashboard (currently a static visual prototype).
 
-## v0.1.1 — responsive visual prototype
+## v0.2 — static flow indicators
 
 A read-only, responsive HTML/CSS dashboard with SVG icons with seven components: Grid, Victron,
 AC Loads, SolarEdge, SmartSolar and two separate batteries. The battery cards
@@ -11,6 +11,15 @@ is explicitly marked DEMO DATA. No MQTT, backend, animation or user controls
 are present in this version. All frontend resources are local.
 The desktop layout uses three columns; narrow or zoomed windows use two.
 Text uses rem units, and browser zoom and scrolling are not restricted.
+
+All six connections are continuous solid lines. A static arrowhead indicates
+known flow direction; idle or unknown flows have no arrowhead. The direction
+is represented by the data-direction attribute (forward, reverse, idle or
+unknown) and follows the named endpoints in both layouts. The SolarEdge battery
+link has no arrowhead because its power flow is not yet available. The fixed
+demo values and directions do not change automatically. The Victron battery
+card represents the shared DC bus for the inverter and SmartSolar connections;
+its SoC alone does not determine the inverter DC port flow.
 
 ## Debian 13 / Apache2
 

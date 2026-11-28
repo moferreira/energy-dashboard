@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.1.1">
+  <link rel="stylesheet" href="dashboard.css?v=0.2">
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -42,7 +42,7 @@
       </div>
       <div class="value">228<span class="unit">W</span></div>
       <div class="caption">Importing</div>
-      <span class="connection grid-victron" aria-hidden="true"></span>
+      <span class="connection grid-victron" data-direction="forward" aria-hidden="true"></span>
     </section>
 
     <section class="card inverter-card" id="victron" aria-labelledby="victron-label">
@@ -52,7 +52,7 @@
       </div>
       <div class="inverter-state">Inverting</div>
       <div class="caption">MultiPlus-II</div>
-      <span class="connection victron-loads" aria-hidden="true"></span>
+      <span class="connection victron-loads" data-direction="forward" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="ac-loads" aria-labelledby="ac-loads-label">
@@ -70,7 +70,7 @@
       </div>
       <div class="value">85<span class="unit percent">%</span></div>
       <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 85%"></div></div>
-      <span class="connection se-battery-solar unknown-link" aria-hidden="true"></span>
+      <span class="connection se-battery-solar" data-direction="unknown" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="solaredge" aria-labelledby="solaredge-label">
@@ -80,7 +80,7 @@
       </div>
       <div class="value">1800<span class="unit">W</span></div>
       <div class="caption">AC solar</div>
-      <span class="connection solar-loads" aria-hidden="true"></span>
+      <span class="connection solar-loads" data-direction="forward" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="victron-battery" aria-labelledby="victron-battery-label">
@@ -90,7 +90,7 @@
       </div>
       <div class="value">49<span class="unit percent">%</span></div>
       <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 49%"></div></div>
-      <span class="connection battery-victron" aria-hidden="true"></span>
+      <span class="connection battery-victron" data-direction="forward" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="smartsolar" aria-labelledby="smartsolar-label">
@@ -100,7 +100,7 @@
       </div>
       <div class="value">2181<span class="unit">W</span></div>
       <div class="caption">DC solar</div>
-      <span class="connection smartsolar-battery" aria-hidden="true"></span>
+      <span class="connection smartsolar-battery" data-direction="forward" aria-hidden="true"></span>
     </section>
   </main>
 </body>

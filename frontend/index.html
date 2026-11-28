@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.3">
-  <script defer src="dashboard.js?v=0.3"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.4.1">
+  <script defer src="dashboard.js?v=0.4.1"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -31,6 +31,52 @@
       </defs>
   </svg>
   <main class="dashboard" aria-labelledby="dashboard-title">
+    <svg class="bus-overlay" aria-hidden="true">
+      <g class="connection bus-wire victron-loads" data-direction="unknown">
+        <path class="bus-line"/>
+        <g class="bus-arrow">
+          <path class="arrow-forward" d="M-5 -4 L5 0 L-5 4 Z"/>
+          <path class="arrow-reverse" d="M5 -4 L-5 0 L5 4 Z"/>
+        </g>
+      </g>
+      <g class="connection bus-wire bus-loads" data-direction="unknown">
+        <path class="bus-line"/>
+        <g class="bus-arrow">
+          <path class="arrow-forward" d="M-5 -4 L5 0 L-5 4 Z"/>
+          <path class="arrow-reverse" d="M5 -4 L-5 0 L5 4 Z"/>
+        </g>
+      </g>
+      <g class="connection bus-wire solar-loads" data-direction="unknown">
+        <path class="bus-line"/>
+        <g class="bus-arrow">
+          <path class="arrow-forward" d="M-5 -4 L5 0 L-5 4 Z"/>
+          <path class="arrow-reverse" d="M5 -4 L-5 0 L5 4 Z"/>
+        </g>
+      </g>
+      <g class="connection bus-wire battery-victron" data-direction="unknown">
+        <path class="bus-line"/>
+        <g class="bus-arrow">
+          <path class="arrow-forward" d="M-5 -4 L5 0 L-5 4 Z"/>
+          <path class="arrow-reverse" d="M5 -4 L-5 0 L5 4 Z"/>
+        </g>
+      </g>
+      <g class="connection bus-wire bus-battery" data-direction="unknown">
+        <path class="bus-line"/>
+        <g class="bus-arrow">
+          <path class="arrow-forward" d="M-5 -4 L5 0 L-5 4 Z"/>
+          <path class="arrow-reverse" d="M5 -4 L-5 0 L5 4 Z"/>
+        </g>
+      </g>
+      <g class="connection bus-wire smartsolar-battery" data-direction="unknown">
+        <path class="bus-line"/>
+        <g class="bus-arrow">
+          <path class="arrow-forward" d="M-5 -4 L5 0 L-5 4 Z"/>
+          <path class="arrow-reverse" d="M5 -4 L-5 0 L5 4 Z"/>
+        </g>
+      </g>
+      <circle id="ac-junction" class="bus-junction" r="3.5"/>
+      <circle id="dc-junction" class="bus-junction" r="3.5"/>
+    </svg>
     <header class="demo-label">
       <h1 id="dashboard-title">Energy Dashboard</h1>
       <div class="demo-caption" id="data-status">WAITING FOR DATA</div>
@@ -53,7 +99,6 @@
       </div>
       <div class="inverter-state unavailable">—</div>
       <div class="caption">MultiPlus-II</div>
-      <span class="connection victron-loads" data-direction="unknown" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="ac-loads" aria-labelledby="ac-loads-label">
@@ -81,7 +126,6 @@
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
       <div class="caption">AC power</div>
-      <span class="connection solar-loads" data-direction="unknown" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="victron-battery" aria-labelledby="victron-battery-label">
@@ -91,7 +135,6 @@
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit percent">%</span></div>
       <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 0%"></div></div>
-      <span class="connection battery-victron" data-direction="unknown" aria-hidden="true"></span>
     </section>
 
     <section class="card" id="smartsolar" aria-labelledby="smartsolar-label">
@@ -101,7 +144,6 @@
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
       <div class="caption">DC solar</div>
-      <span class="connection smartsolar-battery" data-direction="unknown" aria-hidden="true"></span>
     </section>
   </main>
 </body>

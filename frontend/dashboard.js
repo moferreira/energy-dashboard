@@ -28,6 +28,78 @@ function arrow(name, value) {
   document.querySelector(".connection." + name).dataset.direction = direction(value);
 }
 
+// Route only the AC and DC bus connections; card layout remains CSS-driven.
+const dashboard = document.querySelector(".dashboard");
+const busOverlay = document.querySelector(".bus-overlay");
+
+function point(x, y) { return {x, y}; }
+function middle(a, b) { return point((a.x + b.x) / 2, (a.y + b.y) / 2); }
+
+function routeBuses() {
+  const origin = busOverlay.getBoundingClientRect();
+  if (!origin.width || !origin.height) return;
+  const bounds = id => {
+    const rect = byId(id).getBoundingClientRect();
+    const left = rect.left - origin.left, right = rect.right - origin.left;
+    const top = rect.top - origin.top, bottom = rect.bottom - origin.top;
+    return {left, right, top, bottom, x: (left + right) / 2, y: (top + bottom) / 2};
+  };
+  const wire = (name, points, arrowSegment = 0) => {
+    const group = busOverlay.querySelector("." + name);
+    group.querySelector(".bus-line").setAttribute("d",
+      points.map((p, i) => (i ? "L" : "M") + p.x + " " + p.y).join(" "));
+    const a = points[arrowSegment], b = points[arrowSegment + 1];
+    const center = middle(a, b);
+    const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    group.querySelector(".bus-arrow").setAttribute("transform",
+      "translate(" + center.x + " " + center.y + ") rotate(" + angle + ")");
+  };
+  const junction = (id, p) => {
+    byId(id).setAttribute("cx", p.x);
+    byId(id).setAttribute("cy", p.y);
+  };
+
+  const victron = bounds("victron"), loads = bounds("ac-loads");
+  const solar = bounds("solaredge"), battery = bounds("victron-battery");
+  const smart = bounds("smartsolar");
+  const acStart = point(victron.right, victron.y);
+  const acEnd = point(loads.left, loads.y);
+  const ac = middle(acStart, acEnd);
+  const dcTop = point(victron.x, victron.bottom);
+  const dcBottom = point(battery.x, battery.top);
+  const dc = middle(dcTop, dcBottom);
+  junction("ac-junction", ac);
+  junction("dc-junction", dc);
+
+  // Positive directions follow each individual wire, not the whole bus.
+  wire("victron-loads", [acStart, ac]);
+  wire("bus-loads", [ac, acEnd]);
+  wire("battery-victron", [dc, dcTop]);
+  wire("bus-battery", [dc, dcBottom]);
+
+  const mobile = solar.top > loads.top;
+  if (mobile) {
+    // AC rises from SolarEdge into the center gap. DC uses the outer left
+    // gutter so the two independent circuits never meet or cross.
+    const acY = (solar.top + loads.bottom) / 2;
+    wire("solar-loads", [point(solar.x, solar.top), point(solar.x, acY),
+      point(ac.x, acY), ac], 1);
+    const gutter = Math.max(2, Math.min(battery.left, smart.left) / 2);
+    wire("smartsolar-battery", [point(smart.left, smart.y), point(gutter, smart.y),
+      point(gutter, dc.y), dc], 1);
+  } else {
+    const acY = (solar.bottom + loads.top) / 2;
+    wire("solar-loads", [point(solar.x, solar.bottom), point(solar.x, acY),
+      point(ac.x, acY), ac], 1);
+    wire("smartsolar-battery", [point(smart.x, smart.top), point(smart.x, dc.y), dc], 1);
+  }
+}
+
+const busResizeObserver = new ResizeObserver(routeBuses);
+busResizeObserver.observe(dashboard);
+for (const card of dashboard.querySelectorAll(".card")) busResizeObserver.observe(card);
+routeBuses();
+
 function render(data, disconnected = false) {
   const grid = data.grid_w;
   const solar = data.solaredge_ac_w;
@@ -52,9 +124,12 @@ function render(data, disconnected = false) {
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);
+  arrow("bus-loads", data.loads_w);
   arrow("solar-loads", solar);
   arrow("smartsolar-battery", data.smartsolar_w);
   arrow("battery-victron", data.victron_dc_w);
+  // No direct battery power is exposed by the current backend.
+  arrow("bus-battery", null);
   arrow("se-battery-solar", data.solaredge_battery_discharge_w);
 
   const status = byId("data-status");

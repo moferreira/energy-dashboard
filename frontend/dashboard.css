@@ -12,6 +12,7 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   --column-gap: clamp(2rem, 11vw, 11.5rem);
   --row-gap: clamp(1.75rem, 8vh, 5rem);
   --line-width: .28rem;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-areas:
@@ -74,23 +75,8 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   pointer-events: none;
   color: #57728a;
 }
-.grid-victron, .victron-loads, .se-battery-solar {
+.grid-victron, .se-battery-solar {
   left: 100%; top: 50%; width: var(--column-gap); height: 0;
-  border-top: var(--line-width) solid currentColor;
-  transform: translateY(-50%);
-}
-.solar-loads {
-  left: 50%; top: 100%; width: 0; height: var(--row-gap);
-  border-left: var(--line-width) solid currentColor;
-  transform: translateX(-50%);
-}
-.battery-victron {
-  left: 50%; bottom: 100%; width: 0; height: var(--row-gap);
-  border-left: var(--line-width) solid currentColor;
-  transform: translateX(-50%);
-}
-.smartsolar-battery {
-  right: 100%; top: 50%; width: var(--column-gap); height: 0;
   border-top: var(--line-width) solid currentColor;
   transform: translateY(-50%);
 }
@@ -107,7 +93,7 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
 }
 
 /* Portrait phones and smaller or zoomed browser windows: two columns,
-   with all six physical links preserved and no tiny scaled text. */
+   with all physical links preserved and no tiny scaled text. */
 @media (max-width: 59.999rem) {
   .dashboard {
     --column-gap: clamp(1.25rem, 4vw, 3rem);
@@ -135,7 +121,7 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   .battery-track { height: .7rem; }
   .demo-label h1 { font-size: 1.25rem; }
   .demo-caption { font-size: .75rem; }
-  .grid-victron, .solar-loads, .se-battery-solar, .smartsolar-battery {
+  .grid-victron, .se-battery-solar {
     left: 50%; right: auto; top: auto; bottom: 100%;
     width: 0; height: var(--row-gap);
     border: 0; border-left: var(--line-width) solid currentColor;
@@ -175,21 +161,14 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   transform: translate(-50%, -50%) rotate(calc(var(--angle) + var(--reverse)));
 }
-.solar-loads, .battery-victron {
-  --arrow-x: calc(var(--line-width) / -2);
-  --arrow-y: 50%;
-}
-.solar-loads { --angle: 90deg; }
-.battery-victron { --angle: -90deg; }
-.smartsolar-battery { --angle: 180deg; }
 
 @media (max-width: 59.999rem) {
-  .grid-victron, .solar-loads, .se-battery-solar, .smartsolar-battery {
+  .grid-victron, .se-battery-solar {
     --arrow-x: calc(var(--line-width) / -2);
     --arrow-y: 50%;
   }
   .grid-victron { --angle: 90deg; }
-  .solar-loads, .se-battery-solar, .smartsolar-battery { --angle: -90deg; }
+  .se-battery-solar { --angle: -90deg; }
 }
 
 /* Missing measurements are never presented as zero or as demo values. */
@@ -197,3 +176,28 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
 .unavailable .unit { color: #8593a1; }
 #data-status[data-status="live"] { color: #5bc48b; }
 #data-status[data-status="offline"] { color: #e2b971; }
+
+/* Junction wiring is routed in an SVG overlay using the actual card bounds. */
+.bus-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: #57728a;
+}
+.bus-overlay .bus-wire { position: static; }
+.bus-overlay .bus-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bus-overlay .bus-junction { fill: currentColor; }
+.bus-overlay .bus-arrow { fill: #e0f3ff; }
+.bus-overlay .arrow-forward,
+.bus-overlay .arrow-reverse { display: none; }
+.bus-overlay [data-direction="forward"] .arrow-forward,
+.bus-overlay [data-direction="reverse"] .arrow-reverse { display: inline; }

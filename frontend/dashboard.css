@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #080b10;
+  color: #f3f7fc;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; }
+body { overflow: hidden; }
+main { width: 100%; height: 100%; display: grid; place-items: center; }
+.dashboard { display: block; width: 100%; height: 100%; max-height: 100%; }
+.card { fill: #142638; stroke: #2b435a; stroke-width: 1.5; }
+.inverter-card { fill: #19334a; stroke: #3b6481; }
+.connections { stroke: #57728a; stroke-width: 5; stroke-linecap: round; }
+.unknown-link { stroke: #57728a; stroke-dasharray: 8 11; opacity: .7; }
+.label { fill: #d3e2ef; font-size: 23px; font-weight: 550; }
+.value { fill: #f3f7fc; font-size: 61px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.unit { fill: #c4d5e4; font-size: 29px; font-weight: 500; }
+.caption { fill: #a7bfd2; font-size: 22px; }
+.inverter-state { fill: #f3f7fc; font-size: 43px; font-weight: 600; }
+.icon { fill: none; stroke: #9ab9d1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.battery-track { fill: #293d50; }
+.battery-fill { fill: #5bc48b; }
+.dashboard-name { fill: #d3e2ef; font-size: 25px; font-weight: 600; }
+.demo-caption { fill: #e2b971; font-size: 15px; letter-spacing: 2px; font-weight: 650; }

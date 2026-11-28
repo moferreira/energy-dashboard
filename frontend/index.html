@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Energy Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <main>
+    <svg class="dashboard" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid meet"
+         role="img" aria-labelledby="dashboard-title dashboard-description"
+         xmlns="http://www.w3.org/2000/svg">
+      <title id="dashboard-title">Energy dashboard — demonstration</title>
+      <desc id="dashboard-description">Simulated data. Grid importing 228 watts. Victron inverting.
+        AC loads 3022 watts. SolarEdge 1800 watts. SmartSolar 2181 watts.
+        SolarEdge battery 85 percent. Victron battery 49 percent.</desc>
+
+      <defs>
+        <symbol id="icon-grid" viewBox="0 0 48 48">
+          <path d="M24 4 9 44M24 4l15 40M17 23h14M13 34h22M8 44h32M5 18h38M10 10h28M5 18v6m38-6v6M10 10v6m28-6v6M17 23l18 11m-4-11L13 34m0 0 25 10m-3-10L10 44"/>
+        </symbol>
+        <symbol id="icon-inverter" viewBox="0 0 48 48">
+          <rect x="7" y="4" width="34" height="40" rx="5"/>
+          <path d="M13 20c4-12 9 12 13 0s9 12 10 0M14 34h20M16 39h3m5 0h3m5 0h3"/>
+        </symbol>
+        <symbol id="icon-home" viewBox="0 0 48 48">
+          <path d="M4 23 24 6l20 17M10 19v24h28V19M20 43V29h8v14"/>
+        </symbol>
+        <symbol id="icon-solar" viewBox="0 0 48 48">
+          <path d="M9 15h30l6 23H3l6-23Zm-3 11h36M19 15l-3 23m13-23 3 23M24 38v6m-10 0h20M24 2v5M10 6l4 4m24-4-4 4"/>
+        </symbol>
+        <symbol id="icon-battery" viewBox="0 0 48 48">
+          <rect x="8" y="12" width="32" height="30" rx="4"/>
+          <path d="M18 12V6h12v6M17 27h14m-7-7v14"/>
+        </symbol>
+      </defs>
+
+      <!-- Physical connections only. Directions and motion will be added in v0.2. -->
+      <g class="connections" fill="none">
+        <path d="M390 405 H555"/>
+        <path d="M885 405 H1050"/>
+        <path d="M1215 245 V315"/>
+        <path d="M720 495 V565"/>
+        <path d="M885 655 H1050"/>
+        <!-- No SolarEdge battery power measurement in this prototype. -->
+        <path class="unknown-link" d="M885 155 H1050"/>
+      </g>
+
+      <g class="demo-label" transform="translate(60 65)">
+        <text class="dashboard-name" x="0" y="25">Energy Dashboard</text>
+        <text class="demo-caption" x="0" y="56">DEMO DATA</text>
+      </g>
+
+      <g id="solaredge-battery" transform="translate(555 65)">
+        <rect class="card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">Battery · SolarEdge</text>
+        <use class="icon" href="#icon-battery" x="266" y="16" width="44" height="44"/>
+        <text class="value" x="24" y="112">85<tspan class="unit">%</tspan></text>
+        <rect class="battery-track" x="24" y="139" width="282" height="16" rx="8"/>
+        <rect class="battery-fill" x="24" y="139" width="239.7" height="16" rx="8"/>
+      </g>
+
+      <g id="solaredge" transform="translate(1050 65)">
+        <rect class="card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">SolarEdge</text>
+        <use class="icon" href="#icon-solar" x="266" y="16" width="44" height="44"/>
+        <text class="value" x="24" y="112">1800<tspan class="unit" dx="8">W</tspan></text>
+        <text class="caption" x="24" y="151">AC solar</text>
+      </g>
+
+      <g id="grid" transform="translate(60 315)">
+        <rect class="card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">Grid</text>
+        <use class="icon" href="#icon-grid" x="266" y="16" width="44" height="44"/>
+        <text class="value" x="24" y="112">228<tspan class="unit" dx="8">W</tspan></text>
+        <text class="caption" x="24" y="151">Importing</text>
+      </g>
+
+      <g id="victron" transform="translate(555 315)">
+        <rect class="card inverter-card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">Victron</text>
+        <use class="icon" href="#icon-inverter" x="266" y="16" width="44" height="44"/>
+        <text class="inverter-state" x="24" y="107">Inverting</text>
+        <text class="caption" x="24" y="151">MultiPlus-II</text>
+      </g>
+
+      <g id="ac-loads" transform="translate(1050 315)">
+        <rect class="card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">AC Loads</text>
+        <use class="icon" href="#icon-home" x="266" y="16" width="44" height="44"/>
+        <text class="value" x="24" y="112">3022<tspan class="unit" dx="8">W</tspan></text>
+      </g>
+
+      <g id="victron-battery" transform="translate(555 565)">
+        <rect class="card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">Battery · Victron</text>
+        <use class="icon" href="#icon-battery" x="266" y="16" width="44" height="44"/>
+        <text class="value" x="24" y="112">49<tspan class="unit">%</tspan></text>
+        <rect class="battery-track" x="24" y="139" width="282" height="16" rx="8"/>
+        <rect class="battery-fill" x="24" y="139" width="138.18" height="16" rx="8"/>
+      </g>
+
+      <g id="smartsolar" transform="translate(1050 565)">
+        <rect class="card" width="330" height="180" rx="16"/>
+        <text class="label" x="24" y="37">SmartSolar</text>
+        <use class="icon" href="#icon-solar" x="266" y="16" width="44" height="44"/>
+        <text class="value" x="24" y="112">2181<tspan class="unit" dx="8">W</tspan></text>
+        <text class="caption" x="24" y="151">DC solar</text>
+      </g>
+    </svg>
+  </main>
+</body>
+</html>

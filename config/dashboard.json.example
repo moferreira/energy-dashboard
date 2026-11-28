@@ -1,0 +1,21 @@
+{
+  "broker": {
+    "host": "",
+    "port": 1883,
+    "username": "",
+    "password": "",
+    "tls": false
+  },
+  "topic_prefix": "",
+  "stale_after_seconds": 180,
+  "derive_solaredge_ac": false,
+  "derive_victron_dc": false,
+  "extra_topics": {
+    "solaredge_ac_w": "",
+    "smartsolar_w": "",
+    "victron_dc_w": "",
+    "victron_state": "",
+    "victron_battery_charge_w": "",
+    "solaredge_battery_discharge_w": ""
+  }
+}

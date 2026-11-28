@@ -1,0 +1,22 @@
+[Unit]
+Description=Read-only energy dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=energy-dashboard
+Group=energy-dashboard
+WorkingDirectory=/opt/energy-dashboard
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/energy-dashboard/venv/bin/python /opt/energy-dashboard/dashboard.py --config /opt/energy-dashboard/privado/dashboard.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

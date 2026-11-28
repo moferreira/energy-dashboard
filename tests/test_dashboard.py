@@ -33,15 +33,21 @@ class DashboardTests(unittest.TestCase):
                        "date": date, "start": date + "T00:00:00Z",
                        "interval": 3600, "scale": 1, "unit": "W/m²",
                        "values": samples}
+            # Give successive updates strictly increasing source timestamps.
+            stamp = datetime.fromisoformat(payload["timestamp"])
+            def ingest(message):
+                nonlocal stamp
+                stamp += timedelta(seconds=1)
+                self.store.ingest(topic, dict(message, timestamp=stamp.isoformat()))
             self.assertIn(topic, self.store.topics)
-            self.store.ingest(topic, payload)
+            ingest(payload)
             self.assertAlmostEqual(self.store.snapshot()[field], expected)
-            self.store.ingest(topic, dict(payload, values=[v * 10 for v in samples], scale=10))
+            ingest(dict(payload, values=[v * 10 for v in samples], scale=10))
             self.assertAlmostEqual(self.store.snapshot()[field], expected)
-            self.store.ingest(topic, dict(payload, interval=1800,
+            ingest(dict(payload, interval=1800,
                               values=[v for v in samples for _ in range(2)]))
             self.assertAlmostEqual(self.store.snapshot()[field], expected)
-            self.store.ingest(topic, dict(payload, values=[0] * 24))
+            ingest(dict(payload, values=[0] * 24))
             self.assertEqual(self.store.snapshot()[field], 0)
             for invalid in (dict(payload, values=samples[:-1]),
                             dict(payload, values=[None] * 24),
@@ -49,9 +55,9 @@ class DashboardTests(unittest.TestCase):
                             dict(payload, unit="W"), dict(payload, scale=0),
                             dict(payload, date="2000-01-01"),
                             dict(payload, start=date + "T01:00:00Z")):
-                self.store.ingest(topic, invalid)
+                ingest(invalid)
                 self.assertIsNone(self.store.snapshot()[field])
-            self.store.ingest(topic, payload)
+            ingest(payload)
             with patch("dashboard.forecast_date", return_value="2000-01-01"):
                 self.assertIsNone(self.store.snapshot()[field])
             self.store.values[(field, 0)] = ((expected, date), time.monotonic() - 7201)

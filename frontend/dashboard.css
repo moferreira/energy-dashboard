@@ -5,21 +5,152 @@
   color: #f3f7fc;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; }
-body { overflow: hidden; }
-main { width: 100%; height: 100%; display: grid; place-items: center; }
-.dashboard { display: block; width: 100%; height: 100%; max-height: 100%; }
-.card { fill: #142638; stroke: #2b435a; stroke-width: 1.5; }
-.inverter-card { fill: #19334a; stroke: #3b6481; }
-.connections { stroke: #57728a; stroke-width: 5; stroke-linecap: round; }
-.unknown-link { stroke: #57728a; stroke-dasharray: 8 11; opacity: .7; }
-.label { fill: #d3e2ef; font-size: 23px; font-weight: 550; }
-.value { fill: #f3f7fc; font-size: 61px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.unit { fill: #c4d5e4; font-size: 29px; font-weight: 500; }
-.caption { fill: #a7bfd2; font-size: 22px; }
-.inverter-state { fill: #f3f7fc; font-size: 43px; font-weight: 600; }
-.icon { fill: none; stroke: #9ab9d1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.battery-track { fill: #293d50; }
-.battery-fill { fill: #5bc48b; }
-.dashboard-name { fill: #d3e2ef; font-size: 25px; font-weight: 600; }
-.demo-caption { fill: #e2b971; font-size: 15px; letter-spacing: 2px; font-weight: 650; }
+body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.dashboard {
+  --column-gap: clamp(2rem, 11vw, 11.5rem);
+  --row-gap: clamp(1.75rem, 8vh, 5rem);
+  --line-width: .28rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "heading se-battery solar"
+    "grid victron loads"
+    ". battery smartsolar";
+  grid-auto-rows: minmax(11.25rem, auto);
+  column-gap: var(--column-gap);
+  row-gap: var(--row-gap);
+  width: 100%;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 3vw, 3rem);
+}
+.demo-label { grid-area: heading; align-self: start; padding-top: .25rem; }
+#grid { grid-area: grid; }
+#victron { grid-area: victron; }
+#ac-loads { grid-area: loads; }
+#solaredge-battery { grid-area: se-battery; }
+#solaredge { grid-area: solar; }
+#victron-battery { grid-area: battery; }
+#smartsolar { grid-area: smartsolar; }
+
+.card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: 1.25rem 1.5rem;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px #2b435a;
+  border-radius: 1rem;
+  background: #142638;
+}
+.inverter-card { background: #19334a; box-shadow: inset 0 0 0 1.5px #3b6481; }
+.card-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 2.5rem; }
+.label { margin: 0; font-size: 1.45rem; line-height: 1.2; color: #d3e2ef; font-weight: 550; overflow-wrap: anywhere; }
+.value {
+  margin: auto 0;
+  font-size: 3.8rem;
+  line-height: 1.1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.unit { color: #c4d5e4; font-size: 1.8rem; font-weight: 500; margin-left: .35rem; }
+.unit.percent { margin-left: .12rem; }
+.caption { color: #a7bfd2; font-size: 1.35rem; line-height: 1.25; }
+.inverter-state { margin: auto 0; font-size: 2.65rem; line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; }
+.icon { flex: 0 0 2.55rem; width: 2.55rem; height: 2.55rem; fill: none; stroke: #9ab9d1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.battery-track { height: 1rem; border-radius: .5rem; background: #293d50; overflow: hidden; }
+.battery-fill { height: 100%; border-radius: inherit; background: #5bc48b; }
+.demo-label h1 { margin: 0 0 .45rem; color: #d3e2ef; font-size: 1.55rem; line-height: 1.2; font-weight: 600; }
+.demo-caption { color: #e2b971; font-size: .9rem; letter-spacing: .12em; font-weight: 650; }
+
+.connection {
+  position: absolute;
+  pointer-events: none;
+  color: #57728a;
+}
+.grid-victron, .victron-loads, .se-battery-solar {
+  left: 100%; top: 50%; width: var(--column-gap); height: 0;
+  border-top: var(--line-width) solid currentColor;
+  transform: translateY(-50%);
+}
+.solar-loads {
+  left: 50%; top: 100%; width: 0; height: var(--row-gap);
+  border-left: var(--line-width) solid currentColor;
+  transform: translateX(-50%);
+}
+.battery-victron {
+  left: 50%; bottom: 100%; width: 0; height: var(--row-gap);
+  border-left: var(--line-width) solid currentColor;
+  transform: translateX(-50%);
+}
+.smartsolar-battery {
+  right: 100%; top: 50%; width: var(--column-gap); height: 0;
+  border-top: var(--line-width) solid currentColor;
+  transform: translateY(-50%);
+}
+.unknown-link { border-style: dashed; opacity: .7; }
+
+@media (min-width: 60rem) and (max-width: 77rem) {
+  .dashboard { --column-gap: clamp(2rem, 7vw, 6rem); }
+  .card { padding: 1rem; }
+  .label { font-size: 1.2rem; }
+  .value { font-size: 3rem; }
+  .unit { font-size: 1.45rem; }
+  .inverter-state { font-size: 2.15rem; }
+  .caption { font-size: 1.1rem; }
+  .icon { flex-basis: 2rem; width: 2rem; height: 2rem; }
+}
+
+/* Portrait phones and smaller or zoomed browser windows: two columns,
+   with all six physical links preserved and no tiny scaled text. */
+@media (max-width: 59.999rem) {
+  .dashboard {
+    --column-gap: clamp(1.25rem, 4vw, 3rem);
+    --row-gap: clamp(1.25rem, 3vh, 2rem);
+    --line-width: .22rem;
+    grid-template-columns: repeat(2, minmax(8rem, 1fr));
+    grid-template-areas:
+      "grid heading"
+      "victron loads"
+      "battery solar"
+      "smartsolar se-battery";
+    grid-auto-rows: minmax(9rem, auto);
+    max-width: 44rem;
+    padding: 1rem;
+  }
+  .demo-label { align-self: center; padding: 0; }
+  .card { padding: .8rem; gap: .35rem; border-radius: .75rem; }
+  .card-heading { min-height: 2.35rem; }
+  .label { font-size: 1rem; }
+  .value { font-size: 2.5rem; }
+  .unit { font-size: 1.15rem; margin-left: .2rem; }
+  .caption { font-size: .95rem; }
+  .inverter-state { font-size: 1.6rem; }
+  .icon { flex-basis: 1.75rem; width: 1.75rem; height: 1.75rem; }
+  .battery-track { height: .7rem; }
+  .demo-label h1 { font-size: 1.25rem; }
+  .demo-caption { font-size: .75rem; }
+  .grid-victron, .solar-loads, .se-battery-solar, .smartsolar-battery {
+    left: 50%; right: auto; top: auto; bottom: 100%;
+    width: 0; height: var(--row-gap);
+    border: 0; border-left: var(--line-width) solid currentColor;
+    transform: translateX(-50%);
+  }
+  .grid-victron { top: 100%; bottom: auto; }
+  .se-battery-solar { border-left-style: dashed; }
+}
+
+@media (max-width: 23rem) {
+  .dashboard { padding: .65rem; --column-gap: 1rem; }
+  .card { padding: .65rem; }
+  .value { font-size: 2.25rem; }
+  .unit { font-size: 1rem; }
+  .label { font-size: .92rem; }
+  .icon { flex-basis: 1.45rem; width: 1.45rem; height: 1.45rem; }
+}

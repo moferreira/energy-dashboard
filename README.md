@@ -2,13 +2,15 @@
 
 Real-time solar energy monitoring dashboard (currently a static visual prototype).
 
-## v0.1 — visual prototype
+## v0.1.1 — responsive visual prototype
 
-A read-only, full-screen SVG dashboard with seven components: Grid, Victron,
+A read-only, responsive HTML/CSS dashboard with SVG icons with seven components: Grid, Victron,
 AC Loads, SolarEdge, SmartSolar and two separate batteries. The battery cards
 show state of charge only. All displayed values are simulated, and the page
 is explicitly marked DEMO DATA. No MQTT, backend, animation or user controls
 are present in this version. All frontend resources are local.
+The desktop layout uses three columns; narrow or zoomed windows use two.
+Text uses rem units, and browser zoom and scrolling are not restricted.
 
 ## Debian 13 / Apache2
 

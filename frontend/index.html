@@ -5,19 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard.css?v=0.1.1">
 </head>
 <body>
-  <main>
-    <svg class="dashboard" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid meet"
-         role="img" aria-labelledby="dashboard-title dashboard-description"
-         xmlns="http://www.w3.org/2000/svg">
-      <title id="dashboard-title">Energy dashboard — demonstration</title>
-      <desc id="dashboard-description">Simulated data. Grid importing 228 watts. Victron inverting.
-        AC loads 3022 watts. SolarEdge 1800 watts. SmartSolar 2181 watts.
-        SolarEdge battery 85 percent. Victron battery 49 percent.</desc>
-
-      <defs>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+    <defs>
         <symbol id="icon-grid" viewBox="0 0 48 48">
           <path d="M24 4 9 44M24 4l15 40M17 23h14M13 34h22M8 44h32M5 18h38M10 10h28M5 18v6m38-6v6M10 10v6m28-6v6M17 23l18 11m-4-11L13 34m0 0 25 10m-3-10L10 44"/>
         </symbol>
@@ -36,80 +28,80 @@
           <path d="M18 12V6h12v6M17 27h14m-7-7v14"/>
         </symbol>
       </defs>
+  </svg>
+  <main class="dashboard" aria-labelledby="dashboard-title">
+    <header class="demo-label">
+      <h1 id="dashboard-title">Energy Dashboard</h1>
+      <div class="demo-caption">DEMO DATA</div>
+    </header>
 
-      <!-- Physical connections only. Directions and motion will be added in v0.2. -->
-      <g class="connections" fill="none">
-        <path d="M390 405 H555"/>
-        <path d="M885 405 H1050"/>
-        <path d="M1215 245 V315"/>
-        <path d="M720 495 V565"/>
-        <path d="M885 655 H1050"/>
-        <!-- No SolarEdge battery power measurement in this prototype. -->
-        <path class="unknown-link" d="M885 155 H1050"/>
-      </g>
+    <section class="card" id="grid" aria-labelledby="grid-label">
+      <div class="card-heading">
+        <h2 class="label" id="grid-label">Grid</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-grid"/></svg>
+      </div>
+      <div class="value">228<span class="unit">W</span></div>
+      <div class="caption">Importing</div>
+      <span class="connection grid-victron" aria-hidden="true"></span>
+    </section>
 
-      <g class="demo-label" transform="translate(60 65)">
-        <text class="dashboard-name" x="0" y="25">Energy Dashboard</text>
-        <text class="demo-caption" x="0" y="56">DEMO DATA</text>
-      </g>
+    <section class="card inverter-card" id="victron" aria-labelledby="victron-label">
+      <div class="card-heading">
+        <h2 class="label" id="victron-label">Victron</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-inverter"/></svg>
+      </div>
+      <div class="inverter-state">Inverting</div>
+      <div class="caption">MultiPlus-II</div>
+      <span class="connection victron-loads" aria-hidden="true"></span>
+    </section>
 
-      <g id="solaredge-battery" transform="translate(555 65)">
-        <rect class="card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">Battery · SolarEdge</text>
-        <use class="icon" href="#icon-battery" x="266" y="16" width="44" height="44"/>
-        <text class="value" x="24" y="112">85<tspan class="unit">%</tspan></text>
-        <rect class="battery-track" x="24" y="139" width="282" height="16" rx="8"/>
-        <rect class="battery-fill" x="24" y="139" width="239.7" height="16" rx="8"/>
-      </g>
+    <section class="card" id="ac-loads" aria-labelledby="ac-loads-label">
+      <div class="card-heading">
+        <h2 class="label" id="ac-loads-label">AC Loads</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-home"/></svg>
+      </div>
+      <div class="value">3022<span class="unit">W</span></div>
+    </section>
 
-      <g id="solaredge" transform="translate(1050 65)">
-        <rect class="card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">SolarEdge</text>
-        <use class="icon" href="#icon-solar" x="266" y="16" width="44" height="44"/>
-        <text class="value" x="24" y="112">1800<tspan class="unit" dx="8">W</tspan></text>
-        <text class="caption" x="24" y="151">AC solar</text>
-      </g>
+    <section class="card" id="solaredge-battery" aria-labelledby="solaredge-battery-label">
+      <div class="card-heading">
+        <h2 class="label" id="solaredge-battery-label">Battery · SolarEdge</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
+      </div>
+      <div class="value">85<span class="unit percent">%</span></div>
+      <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 85%"></div></div>
+      <span class="connection se-battery-solar unknown-link" aria-hidden="true"></span>
+    </section>
 
-      <g id="grid" transform="translate(60 315)">
-        <rect class="card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">Grid</text>
-        <use class="icon" href="#icon-grid" x="266" y="16" width="44" height="44"/>
-        <text class="value" x="24" y="112">228<tspan class="unit" dx="8">W</tspan></text>
-        <text class="caption" x="24" y="151">Importing</text>
-      </g>
+    <section class="card" id="solaredge" aria-labelledby="solaredge-label">
+      <div class="card-heading">
+        <h2 class="label" id="solaredge-label">SolarEdge</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-solar"/></svg>
+      </div>
+      <div class="value">1800<span class="unit">W</span></div>
+      <div class="caption">AC solar</div>
+      <span class="connection solar-loads" aria-hidden="true"></span>
+    </section>
 
-      <g id="victron" transform="translate(555 315)">
-        <rect class="card inverter-card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">Victron</text>
-        <use class="icon" href="#icon-inverter" x="266" y="16" width="44" height="44"/>
-        <text class="inverter-state" x="24" y="107">Inverting</text>
-        <text class="caption" x="24" y="151">MultiPlus-II</text>
-      </g>
+    <section class="card" id="victron-battery" aria-labelledby="victron-battery-label">
+      <div class="card-heading">
+        <h2 class="label" id="victron-battery-label">Battery · Victron</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
+      </div>
+      <div class="value">49<span class="unit percent">%</span></div>
+      <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 49%"></div></div>
+      <span class="connection battery-victron" aria-hidden="true"></span>
+    </section>
 
-      <g id="ac-loads" transform="translate(1050 315)">
-        <rect class="card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">AC Loads</text>
-        <use class="icon" href="#icon-home" x="266" y="16" width="44" height="44"/>
-        <text class="value" x="24" y="112">3022<tspan class="unit" dx="8">W</tspan></text>
-      </g>
-
-      <g id="victron-battery" transform="translate(555 565)">
-        <rect class="card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">Battery · Victron</text>
-        <use class="icon" href="#icon-battery" x="266" y="16" width="44" height="44"/>
-        <text class="value" x="24" y="112">49<tspan class="unit">%</tspan></text>
-        <rect class="battery-track" x="24" y="139" width="282" height="16" rx="8"/>
-        <rect class="battery-fill" x="24" y="139" width="138.18" height="16" rx="8"/>
-      </g>
-
-      <g id="smartsolar" transform="translate(1050 565)">
-        <rect class="card" width="330" height="180" rx="16"/>
-        <text class="label" x="24" y="37">SmartSolar</text>
-        <use class="icon" href="#icon-solar" x="266" y="16" width="44" height="44"/>
-        <text class="value" x="24" y="112">2181<tspan class="unit" dx="8">W</tspan></text>
-        <text class="caption" x="24" y="151">DC solar</text>
-      </g>
-    </svg>
+    <section class="card" id="smartsolar" aria-labelledby="smartsolar-label">
+      <div class="card-heading">
+        <h2 class="label" id="smartsolar-label">SmartSolar</h2>
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-solar"/></svg>
+      </div>
+      <div class="value">2181<span class="unit">W</span></div>
+      <div class="caption">DC solar</div>
+      <span class="connection smartsolar-battery" aria-hidden="true"></span>
+    </section>
   </main>
 </body>
 </html>

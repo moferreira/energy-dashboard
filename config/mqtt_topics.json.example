@@ -1,0 +1,85 @@
+{
+  "grid_w": {
+    "topic": "power_production/victron/grid_power",
+    "field": null,
+    "multiplier": 1
+  },
+  "loads_w": {
+    "sources": [
+      {
+        "topic": "power_production/power_data",
+        "field": "home_importing_power.value",
+        "multiplier": 1,
+        "unit": "W"
+      },
+      {
+        "topic": "power_production/power_data",
+        "field": "home_exporting_power.value",
+        "multiplier": -1,
+        "unit": "W"
+      }
+    ]
+  },
+  "victron_ac_w": {
+    "sources": [
+      {
+        "topic": "power_production/power_data",
+        "field": "victron_exporting_power.value",
+        "multiplier": 1,
+        "unit": "W"
+      },
+      {
+        "topic": "power_production/power_data",
+        "field": "victron_importing_power.value",
+        "multiplier": -1,
+        "unit": "W"
+      }
+    ]
+  },
+  "victron_soc": {
+    "topic": "power_production/energy/battery/victron/soc",
+    "field": "soc",
+    "multiplier": 1,
+    "unit": "%"
+  },
+  "solaredge_soc": {
+    "topic": "power_production/energy/battery/solaredge/soc",
+    "field": "soc",
+    "multiplier": 1,
+    "unit": "%"
+  },
+  "solaredge_ac_w": {
+    "sources": [
+      {
+        "topic": "power_production/solaredge/inv1_power_kw",
+        "field": null,
+        "multiplier": 1000
+      },
+      {
+        "topic": "power_production/solaredge/inv2_power_kw",
+        "field": null,
+        "multiplier": 1000
+      }
+    ],
+    "max_skew_seconds": 10
+  },
+  "smartsolar_w": {
+    "topic": "power_production/victron/smartsolar/power_kw",
+    "field": null,
+    "multiplier": 1000
+  },
+  "victron_dc_w": null,
+  "victron_state": null,
+  "victron_battery_charge_w": {
+    "topic": "power_production/victron/battery_power",
+    "field": null,
+    "multiplier": 1,
+    "enabled": false
+  },
+  "solaredge_battery_discharge_w": {
+    "topic": "power_production/solaredge/battery_power_kw",
+    "field": null,
+    "multiplier": 1000,
+    "enabled": false
+  }
+}

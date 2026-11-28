@@ -224,6 +224,8 @@ __marimo__/
 
 # Private deployment configuration (never commit live credentials)
 /config/dashboard.json
+/config/dashboard.json.pre-v0.4
+/config/mqtt_topics.json
 /config/*.local.json
 # Legacy private directory (keep ignored during migration)
 /privado/

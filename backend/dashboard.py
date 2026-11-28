@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
 import math
+from pathlib import Path
 import threading
 import time
 
@@ -15,11 +16,6 @@ FIELDS = (
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
     "victron_battery_charge_w", "solaredge_battery_discharge_w",
 )
-EXTRA_FIELDS = FIELDS[5:]
-SOC_TOPICS = {
-    "victron_battery_soc": "victron_soc",
-    "solaredge_battery_soc": "solaredge_soc",
-}
 
 
 def number(value):
@@ -32,26 +28,9 @@ def number(value):
     return value if math.isfinite(value) else None
 
 
-def measurement(obj, unit, key="value"):
-    if not isinstance(obj, dict) or obj.get("unit") != unit:
-        return None
-    value, scale = number(obj.get(key)), number(obj.get("scale"))
-    if value is None or scale is None or scale <= 0:
-        return None
-    return number(value / scale)
-
-
-def net_power(payload, positive, negative):
-    a = measurement(payload.get(positive), "W")
-    b = measurement(payload.get(negative), "W")
-    if a is None or b is None or a < 0 or b < 0:
-        return None
-    return number(a - b)
-
-
 def source_age(payload, max_age):
-    """Timestamps are UTC; legacy naive timestamps are interpreted as UTC."""
-    if "timestamp" not in payload:
+    """Use the source timestamp when present, otherwise the reception time."""
+    if not isinstance(payload, dict) or "timestamp" not in payload:
         return 0.0
     try:
         stamp = datetime.fromisoformat(payload["timestamp"])
@@ -83,44 +62,93 @@ def load_config(path):
         raise ValueError("Invalid broker credentials format")
     if type(broker.get("tls", False)) is not bool:
         raise ValueError("broker.tls must be true or false")
-    if not isinstance(cfg.get("topic_prefix", ""), str):
-        raise ValueError("Invalid topic_prefix")
     max_age = number(cfg.get("stale_after_seconds", 180))
     if max_age is None or not 5 <= max_age <= 3600:
         raise ValueError("stale_after_seconds must be between 5 and 3600")
-    prefix = cfg.get("topic_prefix", "").strip("/")
-    prefix = prefix + "/" if prefix else ""
-    if not valid_topic(prefix + "power_data"):
-        raise ValueError("Invalid topic_prefix")
-    extras = cfg.get("extra_topics", {})
-    if not isinstance(extras, dict) or set(extras) - set(EXTRA_FIELDS):
-        raise ValueError("Invalid extra_topics fields")
-    topics = [prefix + "power_data"] + [prefix + "power_data/" + k for k in SOC_TOPICS]
-    for field, topic in extras.items():
-        if topic == "":
-            continue
-        if not valid_topic(topic) or topic in topics:
-            raise ValueError("Invalid or duplicate extra topic for " + field)
-        topics.append(topic)
-    for key in ("derive_solaredge_ac", "derive_victron_dc"):
-        if type(cfg.get(key, False)) is not bool:
-            raise ValueError(key + " must be true or false")
     return cfg
 
 
+def parse_mapping(mapping):
+    """Compile explicit sources for each dashboard field; no MQTT names in code."""
+    if not isinstance(mapping, dict) or set(mapping) - set(FIELDS):
+        raise ValueError("Unknown dashboard field in MQTT mapping")
+    rules = {}
+    for field, rule in mapping.items():
+        if rule is None:
+            continue
+        if not isinstance(rule, dict) or type(rule.get("enabled", True)) is not bool:
+            raise ValueError("Invalid mapping for " + field)
+        if "sources" in rule:
+            if set(rule) - {"sources", "max_skew_seconds", "enabled"}:
+                raise ValueError("Invalid sum options for " + field)
+            sources = rule["sources"]
+        else:
+            if set(rule) - {"topic", "field", "multiplier", "unit", "enabled"}:
+                raise ValueError("Invalid source options for " + field)
+            sources = [{k: v for k, v in rule.items() if k != "enabled"}]
+        skew = number(rule.get("max_skew_seconds", 10))
+        if not isinstance(sources, list) or not sources or skew is None or not 0 <= skew <= 3600:
+            raise ValueError("Invalid sources or time skew for " + field)
+        if field == "victron_state" and len(sources) != 1:
+            raise ValueError("Victron state requires a single source")
+        for source in sources:
+            if not isinstance(source, dict) or set(source) - {"topic", "field", "multiplier", "unit"}:
+                raise ValueError("Invalid source for " + field)
+            path = source.get("field")
+            multiplier = number(source.get("multiplier", 1))
+            if not valid_topic(source.get("topic")):
+                raise ValueError("Invalid MQTT topic for " + field)
+            if path is not None and (not isinstance(path, str) or not all(path.split("."))):
+                raise ValueError("Invalid JSON field path for " + field)
+            if multiplier is None or multiplier == 0:
+                raise ValueError("Invalid multiplier for " + field)
+            if "unit" in source and (not isinstance(source["unit"], str) or path is None):
+                raise ValueError("Invalid source unit for " + field)
+            if field == "victron_state" and (multiplier != 1 or "unit" in source):
+                raise ValueError("Invalid text source for " + field)
+        if rule.get("enabled", True):
+            rules[field] = (sources, skew)
+    return rules
+
+
+def read_source(payload, source, text=False):
+    """Read a scalar or dotted JSON path and honor the enclosing scale and unit."""
+    value = payload
+    parent = None
+    path = source.get("field")
+    if path is not None:
+        for part in path.split("."):
+            if not isinstance(value, dict) or part not in value:
+                return None
+            parent = value
+            value = value[part]
+    if text:
+        return value.strip()[:60] if isinstance(value, str) and value.strip() else None
+    value = number(value)
+    if value is None:
+        return None
+    if "unit" in source and (parent is None or parent.get("unit") != source["unit"]):
+        return None
+    scale = number(parent.get("scale", 1)) if parent is not None else 1
+    if scale is None or scale <= 0:
+        return None
+    return number(value / scale * source.get("multiplier", 1))
+
+
 class Store:
-    def __init__(self, cfg):
+    def __init__(self, cfg, mapping):
         self.lock = threading.Lock()
         self.connected = False
         self.values = {}
         self.max_age = cfg.get("stale_after_seconds", 180)
-        prefix = cfg.get("topic_prefix", "").strip("/")
-        self.base = (prefix + "/" if prefix else "") + "power_data"
-        self.soc_topics = {self.base + "/" + k: v for k, v in SOC_TOPICS.items()}
-        self.extra_topics = {v: k for k, v in cfg.get("extra_topics", {}).items() if v}
-        self.topics = [self.base, *self.soc_topics, *self.extra_topics]
-        self.derive_solaredge = cfg.get("derive_solaredge_ac", False)
-        self.derive_dc = cfg.get("derive_victron_dc", False)
+        self.rules = parse_mapping(mapping)
+        self.by_topic = {}
+        for field, (sources, _) in self.rules.items():
+            for index, source in enumerate(sources):
+                self.by_topic.setdefault(source["topic"], []).append((field, index, source))
+        self.topics = list(self.by_topic)
+        if not self.topics:
+            raise ValueError("No enabled MQTT topics")
 
     def set_connected(self, connected):
         with self.lock:
@@ -128,37 +156,23 @@ class Store:
             self.values.clear()
 
     def ingest(self, topic, payload, retained=False):
-        if retained or not isinstance(payload, dict) or topic not in self.topics:
+        if retained or topic not in self.by_topic:
             return
         age = source_age(payload, self.max_age)
         if age is None:
             return
-        updates = {}
-        if topic == self.base:
-            updates["grid_w"] = net_power(payload, "grid_importing_power", "grid_exporting_power")
-            loads = net_power(payload, "home_importing_power", "home_exporting_power")
-            updates["loads_w"] = loads if loads is not None and loads >= 0 else None
-            updates["victron_ac_w"] = net_power(payload, "victron_exporting_power", "victron_importing_power")
-        elif topic in self.soc_topics:
-            soc = measurement(payload, "%", "soc")
-            updates[self.soc_topics[topic]] = soc if soc is not None and 0 <= soc <= 100 else None
-        else:
-            field = self.extra_topics[topic]
-            if field == "victron_state":
-                value = payload.get("value")
-                updates[field] = value.strip()[:60] if isinstance(value, str) and value.strip() else None
-            else:
-                value = measurement(payload, "W")
-                updates[field] = None if field == "smartsolar_w" and value is not None and value < 0 else value
         stamp = time.monotonic() - age
+        updates = [
+            ((field, index), read_source(payload, source, field == "victron_state"))
+            for field, index, source in self.by_topic[topic]
+        ]
         with self.lock:
             if not self.connected:
                 return
-            for key, value in updates.items():
+            for key, value in updates:
                 previous = self.values.get(key)
-                if previous is not None and stamp < previous[1]:
-                    continue
-                self.values[key] = (value, stamp)
+                if previous is None or stamp >= previous[1]:
+                    self.values[key] = (value, stamp)
 
     def snapshot(self):
         now = time.monotonic()
@@ -166,19 +180,23 @@ class Store:
             connected = self.connected
             fresh = {key: (value, stamp) for key, (value, stamp) in self.values.items()
                      if connected and now - stamp <= self.max_age and value is not None}
-        result = {key: fresh.get(key, (None, 0))[0] for key in FIELDS}
-        # Only enable derived flows after confirming the installation topology.
-        if self.derive_solaredge and result["solaredge_ac_w"] is None:
-            a, b = result["loads_w"], result["victron_ac_w"]
-            if a is not None and b is not None:
-                result["solaredge_ac_w"] = a - b
-        if self.derive_dc and result["victron_dc_w"] is None:
-            a, b = result["smartsolar_w"], result["victron_battery_charge_w"]
-            if a is not None and b is not None:
-                # Avoid combining measurements from very different times.
-                if abs(fresh["smartsolar_w"][1] - fresh["victron_battery_charge_w"][1]) <= 10:
-                    result["victron_dc_w"] = a - b
-        # The net battery charge is used internally, never sent to the browser.
+        result = dict.fromkeys(FIELDS)
+        for field, (sources, skew) in self.rules.items():
+            items = [fresh.get((field, index)) for index in range(len(sources))]
+            if any(item is None for item in items):
+                continue
+            stamps = [item[1] for item in items]
+            if max(stamps) - min(stamps) > skew:
+                continue
+            value = items[0][0] if field == "victron_state" else number(sum(item[0] for item in items))
+            if value is None:
+                continue
+            if field in ("victron_soc", "solaredge_soc") and not 0 <= value <= 100:
+                continue
+            if field in ("loads_w", "smartsolar_w") and value < 0:
+                continue
+            result[field] = value
+        # The net battery charge is an internal measurement, not a display value.
         result.pop("victron_battery_charge_w")
         result["mqtt_connected"] = connected
         return result
@@ -264,14 +282,18 @@ def handler_factory(store):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
+    parser.add_argument("--topics", help="Path to MQTT mapping; defaults to mqtt_topics.json beside dashboard.json")
     parser.add_argument("--check-config", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     cfg = load_config(args.config)
+    topics_path = Path(args.topics) if args.topics else Path(args.config).with_name("mqtt_topics.json")
+    with topics_path.open(encoding="utf-8") as file:
+        mapping = json.load(file)
+    store = Store(cfg, mapping)
     if args.check_config:
-        print("Dashboard configuration: OK")
+        print("Dashboard configuration and MQTT mapping: OK")
         return
-    store = Store(cfg)
     server = ThreadingHTTPServer(("127.0.0.1", 8765), handler_factory(store))
     client = start_mqtt(cfg, store)
     try:

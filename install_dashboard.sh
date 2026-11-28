@@ -12,6 +12,7 @@ REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 APP=/opt/energy-dashboard
 WEB_ROOT=/var/www/html
 CONFIG="$APP/config/dashboard.json"
+TOPICS="$APP/config/mqtt_topics.json"
 LEGACY_CONFIG="$APP/privado/dashboard.json"
 
 if [[ ! -d "$WEB_ROOT" ]]; then
@@ -38,6 +39,13 @@ elif [[ -f "$LEGACY_CONFIG" && -f "$CONFIG" ]] && ! cmp -s "$LEGACY_CONFIG" "$CO
     echo "NOTICE: Both configuration files exist and differ. Using $CONFIG."
 fi
 
+if [[ ! -e "$TOPICS" ]]; then
+    install -o root -g energy-dashboard -m 0640 "$REPO/config/mqtt_topics.json.example" "$TOPICS"
+    echo "MQTT mapping created: $TOPICS"
+fi
+chown root:energy-dashboard "$TOPICS"
+chmod 0640 "$TOPICS"
+
 if [[ ! -e "$CONFIG" ]]; then
     install -o root -g energy-dashboard -m 0640 "$REPO/config/dashboard.json.example" "$CONFIG"
     echo "Private configuration created: $CONFIG"
@@ -49,8 +57,46 @@ chown root:energy-dashboard "$CONFIG"
 chmod 0640 "$CONFIG"
 
 # Validate configuration and run the unit tests before changing the deployment.
-python3 "$REPO/backend/dashboard.py" --config "$CONFIG" --check-config
+python3 "$REPO/backend/dashboard.py" --config "$CONFIG" --topics "$TOPICS" --check-config
 PYTHONPATH="$REPO/backend" python3 -m unittest discover -s "$REPO/tests" -v
+
+# Remove obsolete mapping options after validation; retain a protected backup.
+python3 - "$CONFIG" <<'PY'
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+path = Path(sys.argv[1])
+with path.open(encoding="utf-8") as stream:
+    cfg = json.load(stream)
+legacy = {"topic_prefix", "extra_topics", "derive_solaredge_ac", "derive_victron_dc"}
+if legacy.intersection(cfg):
+    backup = path.with_name("dashboard.json.pre-v0.4")
+    if not backup.exists():
+        with backup.open("xb") as target, path.open("rb") as source:
+            os.fchmod(target.fileno(), 0o600)
+            shutil.copyfileobj(source, target)
+    if cfg.get("derive_solaredge_ac") or cfg.get("derive_victron_dc") or any(cfg.get("extra_topics", {}).values()):
+        print("NOTICE: Previous custom topic options are in the protected backup; review mqtt_topics.json.")
+    for key in legacy:
+        cfg.pop(key, None)
+    stat = path.stat()
+    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".dashboard-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(cfg, stream, indent=2)
+            stream.write("\n")
+            os.fchown(stream.fileno(), stat.st_uid, stat.st_gid)
+            os.fchmod(stream.fileno(), 0o640)
+        os.replace(temp, path)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+    print("Obsolete configuration options removed; previous configuration retained.")
+PY
 
 install -o root -g root -m 0644 "$REPO/backend/dashboard.py" "$APP/dashboard.py"
 install -o root -g root -m 0644 "$REPO/backend/requirements.txt" "$APP/requirements.txt"
@@ -107,6 +153,7 @@ for file in index.html dashboard.css dashboard.js; do
     curl --noproxy '*' --fail --silent --show-error --max-time 10 \
         "http://127.0.0.1/$file" | cmp -s - "$WEB_ROOT/$file"
 done
-echo "=== Dashboard v0.3.1 installed successfully ==="
+echo "=== Dashboard v0.4 installed successfully ==="
 echo "MQTT service: energy-dashboard.service"
 echo "Private configuration: $CONFIG"
+echo "MQTT mapping: $TOPICS"

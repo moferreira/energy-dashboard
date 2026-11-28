@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.3.1 — MQTT integration
+## v0.4 — configurable MQTT mapping
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The six solid connections have
@@ -26,12 +26,14 @@ On the first invocation the script creates
 intact. Edit that file locally, then rerun the installer. It runs Python unit
 tests, creates a venv, installs Paho MQTT, configures systemd and Apache,
 tests SSE through Apache and finally deploys only the public frontend files
-to /var/www/html. It never overwrites the private configuration.
+to /var/www/html. It preserves broker credentials and existing MQTT mappings. When upgrading from
+v0.3, obsolete mapping options are removed from dashboard.json after a protected
+backup is created. Review any previously customized mappings in that backup.
 
 The repository's config/ directory contains versioned templates and service
 configuration. The deployed /opt/energy-dashboard/config/ directory contains
-the actual private dashboard.json, owned by root:energy-dashboard with mode
-0640; the directory has mode 0750. If upgrading an earlier installation,
+dashboard.json (broker and runtime settings) and mqtt_topics.json (measurement
+sources), owned by root:energy-dashboard with mode 0640; the directory has mode 0750. If upgrading an earlier installation,
 the installer copies the legacy configuration to the new location only if the
 new file does not exist. The old file remains available for rollback and can
 be removed manually after validating the new deployment.
@@ -51,54 +53,61 @@ The backend binds to 127.0.0.1:8765 and serves SSE at /api/events via Apache.
 
 ## MQTT input
 
-Set topic_prefix to an empty string for power_data or to power_production
-if the actual received topics have that prefix. Default freshness is 180
-seconds; retained messages are ignored. Timestamps, if present, are UTC
-(naive ISO timestamps are interpreted as UTC). Raw values are divided by scale.
+All MQTT topic names are defined in config/mqtt_topics.json.example. The installer
+copies this template to /opt/energy-dashboard/config/mqtt_topics.json only if
+the destination does not exist. Edit that deployed file, then restart:
 
-Known topics (relative to topic_prefix):
+```bash
+nano /opt/energy-dashboard/config/mqtt_topics.json
+systemctl restart energy-dashboard
+```
 
-| Topic | Fields / calculation |
+The backend subscribes only to enabled, exact topic names from this file.
+Each dashboard field can be null (unavailable), a single source, or a sum
+of sources. Use field: null for a scalar JSON number; a dotted path such as
+home_importing_power.value selects a nested JSON property. The enclosing scale,
+if present, divides the number. The multiplier is applied afterwards: 1000
+converts kW to W; -1 reverses a sign. An optional unit checks the enclosing
+JSON unit. The state field accepts a single text source. All sources in a sum
+must be fresh and their timestamps must be within max_skew_seconds (default 10).
+No missing value is replaced by zero. Retained messages are ignored; the
+default freshness is 180 seconds. Timestamps are UTC; scalar messages use
+their reception time. An enabled: false source documents an available topic
+without subscribing until its measurement semantics are confirmed.
+
+### Initial mapping
+
+| Dashboard field | Source / calculation |
 | --- | --- |
-| power_data | grid_importing_power minus grid_exporting_power |
-| power_data | home_importing_power minus home_exporting_power (real AC load; negative is unavailable) |
-| power_data | victron_exporting_power minus victron_importing_power |
-| power_data/victron_battery_soc | soc / scale, unit % |
-| power_data/solaredge_battery_soc | soc / scale, unit % |
+| grid_w | victron/grid_power (W; assumes positive import) |
+| victron_soc | energy/battery/victron/soc, field soc |
+| solaredge_soc | energy/battery/solaredge/soc, field soc |
+| smartsolar_w | victron/smartsolar/power_kw multiplied by 1000 |
+| solaredge_ac_w | Sum of solaredge/inv1_power_kw and solaredge/inv2_power_kw, multiplied by 1000 |
+| loads_w | power_data: home importing power minus exporting power |
+| victron_ac_w | power_data: Victron exporting power minus importing power |
+| victron_dc_w | Not configured |
+| victron_state | Not configured |
+| victron_battery_charge_w | victron/battery_power; disabled until sign and units are confirmed |
+| solaredge_battery_discharge_w | solaredge/battery_power_kw; disabled until sign is confirmed |
 
-Power fields in power_data are objects with value, scale and unit W.
-Additional topics are initially disabled: fill their **exact full MQTT topic
-names** in extra_topics once their actual payloads are confirmed.
-
-| Config key | Meaning of positive value |
-| --- | --- |
-| solaredge_ac_w | Total net AC output of both SolarEdge inverters |
-| smartsolar_w | DC production from SmartSolar (non-negative) |
-| victron_dc_w | DC bus to MultiPlus (negative = MultiPlus to DC bus) |
-| victron_state | Operating state, text instead of number |
-| victron_battery_charge_w | Net charging of Victron battery (negative = discharging); internal only |
-| solaredge_battery_discharge_w | SolarEdge battery to inverter (negative = charging) |
-
-Numeric extra topics use JSON such as {"value":21810,"scale":10,"unit":"W"}.
-State uses {"value":"External control"}. All may include timestamp.
-Do not assign a meter measuring only one SolarEdge to solaredge_ac_w.
-A single inverter's AC power does not establish total SolarEdge production.
-Net AC output includes any battery contribution and is not gross PV production.
-
-Optional derivations are disabled by default until the electrical topology
-is confirmed: derive_solaredge_ac uses AC loads minus Victron AC output
-(from the same aggregate message). derive_victron_dc uses SmartSolar DC
-production minus net battery charge, provided the two measurements are at
-most 10 seconds apart and no other significant DC loads exist. A direct fresh
-measurement takes precedence. The Victron battery card represents the common
-DC bus for its two connections; net battery charge alone does not determine
-the inverter DC port direction.
+The template includes the full power_production/ prefix in each topic.
+The aggregate power_data topic was absent from the sample capture, so AC
+loads and the Victron AC arrow remain unavailable until that topic arrives
+or a suitable alternative is mapped. SolarEdge AC output includes any
+battery contribution and is not gross PV production. Verify the grid sign
+against actual import/export. For Victron DC flow, map a direct measurement
+or a sum of verified sources (SmartSolar output minus net battery charge,
+if no other significant DC loads exist). Positive DC power means DC bus to
+MultiPlus; positive SolarEdge battery power means discharge to the inverter.
+The Victron battery card represents the common DC bus; net battery charge
+alone does not establish the inverter DC port direction.
 
 ## Security and deployment
 
 The source repository is separate from the deployed site. Never commit
 credentials, internal network addresses or private config. The deployed configuration is outside the Git repository and readable only
-by root and the service group. A local config/dashboard.json is also ignored
+by root and the service group. Local config/dashboard.json and config/mqtt_topics.json are also ignored
 by Git.
 Backend runs as an unprivileged user under systemd. Apache serves only
 frontend files and proxies the read-only local API.

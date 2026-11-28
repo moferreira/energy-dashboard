@@ -149,14 +149,14 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   --arrow-y: calc(var(--line-width) / -2);
 }
 .connection[data-direction="reverse"] { --reverse: 180deg; }
-.connection[data-direction="forward"]::after,
-.connection[data-direction="reverse"]::after {
+span.connection[data-direction="forward"]::after,
+span.connection[data-direction="reverse"]::after {
   content: "";
   position: absolute;
   left: var(--arrow-x);
   top: var(--arrow-y);
-  width: .9rem;
-  height: .85rem;
+  width: 1.25rem;
+  height: 1rem;
   background: #e0f3ff;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   transform: translate(-50%, -50%) rotate(calc(var(--angle) + var(--reverse)));

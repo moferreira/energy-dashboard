@@ -35,6 +35,34 @@ const busOverlay = document.querySelector(".bus-overlay");
 function point(x, y) { return {x, y}; }
 function middle(a, b) { return point((a.x + b.x) / 2, (a.y + b.y) / 2); }
 
+// Round each bend without changing the route or its electrical endpoints.
+// Limit the radius on narrow screens so adjacent bends cannot overlap.
+function roundedRoute(points, radius = 16) {
+  const distance = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+  const towards = (a, b, d) => {
+    const length = distance(a, b);
+    return length ? point(a.x + (b.x - a.x) * d / length,
+      a.y + (b.y - a.y) * d / length) : a;
+  };
+  const corners = points.map((p, i) => {
+    if (i === 0 || i === points.length - 1) return {entry: p, exit: p};
+    const before = points[i - 1], after = points[i + 1];
+    const r = Math.min(radius, distance(before, p) * .4, distance(p, after) * .4);
+    return {entry: towards(p, before, r), exit: towards(p, after, r)};
+  });
+  const xy = p => p.x + " " + p.y;
+  let d = "M" + xy(points[0]);
+  for (let i = 1; i < points.length - 1; i++) {
+    d += " L" + xy(corners[i].entry) + " Q" + xy(points[i]) + " " + xy(corners[i].exit);
+  }
+  d += " L" + xy(points[points.length - 1]);
+  const segments = corners.slice(0, -1).map((corner, i) => {
+    const a = corner.exit, b = corners[i + 1].entry;
+    return {a, b, length: distance(a, b)};
+  });
+  return {d, segments};
+}
+
 function routeBuses() {
   const origin = busOverlay.getBoundingClientRect();
   if (!origin.width || !origin.height) return;
@@ -46,13 +74,20 @@ function routeBuses() {
   };
   const wire = (name, points, arrowSegment = 0) => {
     const group = busOverlay.querySelector("." + name);
-    group.querySelector(".bus-line").setAttribute("d",
-      points.map((p, i) => (i ? "L" : "M") + p.x + " " + p.y).join(" "));
-    const a = points[arrowSegment], b = points[arrowSegment + 1];
+    const route = roundedRoute(points);
+    group.querySelector(".bus-line").setAttribute("d", route.d);
+    // Keep arrows on straight portions, away from rounded corners.
+    // On short mobile links, reduce only the arrow that cannot fit.
+    const preferred = route.segments[arrowSegment];
+    const longest = route.segments.reduce((best, segment) =>
+      segment.length > best.length ? segment : best);
+    const segment = preferred.length >= 24 ? preferred : longest;
+    const {a, b, length} = segment;
     const center = middle(a, b);
     const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    const scale = Math.min(1, Math.max(0, (length - 4) / 20));
     group.querySelector(".bus-arrow").setAttribute("transform",
-      "translate(" + center.x + " " + center.y + ") rotate(" + angle + ")");
+      "translate(" + center.x + " " + center.y + ") rotate(" + angle + ") scale(" + scale + ")");
   };
   const junction = (id, p) => {
     byId(id).setAttribute("cx", p.x);

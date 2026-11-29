@@ -382,3 +382,26 @@ span.connection[data-direction="reverse"]::after {
   #ac-loads .info-value .unit { font-size: .7rem; }
   #ac-loads .info-total .info-value { font-size: 1.1rem; }
 }
+
+/* Physical connection terminals: stay visible even when the flow is idle. */
+.connection-port {
+  position: absolute;
+  z-index: 1;
+  width: calc(2 * var(--line-width));
+  height: calc(2 * var(--line-width));
+  border-radius: 50%;
+  background: #57728a;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.port-left { left: 0; top: 50%; }
+.port-right { left: 100%; top: 50%; }
+.port-top { left: 50%; top: 0; }
+.port-bottom { left: 50%; top: 100%; }
+
+/* Follow the same endpoints as the existing portrait wiring. */
+@media (max-width: 59.999rem) {
+  .port-grid-victron, .port-solar-se-battery { left: 50%; top: 100%; }
+  .port-victron-grid, .port-se-battery-solar, .port-solar-ac { left: 50%; top: 0; }
+  .port-smartsolar-dc { left: 0; top: 50%; }
+}

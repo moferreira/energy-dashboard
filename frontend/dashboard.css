@@ -303,3 +303,13 @@ span.connection[data-direction="reverse"]::after {
 /* The bar length represents the target; its colour compares actual SoC with it. */
 #minimum-reserve[data-reserve-status="below"] .battery-fill { background: #ff626b; }
 #minimum-reserve[data-reserve-status="unknown"] .battery-fill { background: #8593a1; }
+
+/* Whole watt-hour totals can have five digits; retain room for the label. */
+@media (min-width: 60rem) and (max-width: 77rem) {
+  #stored-energy .info-reading .caption { font-size: 1.05rem; }
+  #stored-energy .info-total .info-value { font-size: 1.3rem; }
+}
+@media (max-width: 59.999rem) {
+  #stored-energy .info-reading .caption { font-size: 1rem; }
+  #stored-energy .info-total .info-value { font-size: 1.2rem; }
+}

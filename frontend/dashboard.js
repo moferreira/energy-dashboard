@@ -13,6 +13,11 @@ function displayNumber(id, value, absolute = false, decimals = 0) {
   box.classList.toggle("unavailable", !valid);
 }
 
+// The API reports energy in kWh; display unprefixed watt-hours.
+function displayWattHours(id, value) {
+  displayNumber(id, isNumber(value) ? value * 1000 : null);
+}
+
 function displayBattery(id, value) {
   displayNumber(id, value);
   byId(id).querySelector(".battery-fill").style.width =
@@ -169,12 +174,12 @@ function render(data, disconnected = false) {
 
   displayNumber("victron-ac-out", data.victron_ac_w);
   displayNumber("victron-total", data.victron_total_w);
-  displayNumber("solaredge-energy", data.solaredge_energy_kwh, false, 1);
-  displayNumber("victron-energy", data.victron_energy_kwh, false, 1);
-  displayNumber("total-energy", data.total_energy_kwh, false, 1);
+  displayWattHours("solaredge-energy", data.solaredge_energy_kwh);
+  displayWattHours("victron-energy", data.victron_energy_kwh);
+  displayWattHours("total-energy", data.total_energy_kwh);
   displayReserve(data.victron_min_soc, data.victron_soc);
-  displayNumber("forecast-today", data.forecast_today_kwh_m2, false, 2);
-  displayNumber("forecast-tomorrow", data.forecast_tomorrow_kwh_m2, false, 2);
+  displayWattHours("forecast-today", data.forecast_today_kwh_m2);
+  displayWattHours("forecast-tomorrow", data.forecast_tomorrow_kwh_m2);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);

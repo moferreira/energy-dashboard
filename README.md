@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9 — visual minimum battery reserve
+## v0.9.1 — consistent watt-based display units
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card shows signed AC
@@ -12,10 +12,10 @@ database are used. Missing or expired data is shown as a grey dash and unknown
 flows have no arrow. MQTT disconnect clears all readings immediately.
 
 An independent information row below the electrical diagram shows stored
-energy in each battery and their combined total, in kWh. A second card shows
+energy in each battery and their combined total, in Wh. A second card shows
 tomorrow's minimum Victron reserve as a percentage and a battery-style bar.
 A third card shows
-today's and tomorrow's daily solar irradiation forecast in kWh/m². Additional cards
+today's and tomorrow's daily solar irradiation forecast in Wh/m². Additional cards
 can be added without wiring connections.
 
 ## Installation on Debian 13 / Apache2
@@ -73,7 +73,8 @@ The private dashboard.json contains:
 The installer adds missing capacities on upgrade, retains existing values
 and broker settings, and creates a protected dashboard.json.pre-v0.6 backup.
 The backend estimates stored energy as usable capacity multiplied by SoC / 100.
-The total is calculated before rounding; the frontend displays one decimal.
+The total is calculated before rounding. The API remains in kWh; the frontend
+converts to Wh and rounds to the nearest whole watt-hour.
 An unavailable SoC or capacity makes its energy and the combined total
 unavailable. The estimate does not deduct a separately configured operating
 reserve or account for conversion losses. Stored Energy needs no additional MQTT topics.
@@ -126,7 +127,8 @@ integrates the array as sum(values) / scale * interval / 3600 / 1000.
 The result is incident solar energy in kWh/m², not PV electrical production.
 Only full UTC days with the expected date, finite nonnegative samples and valid
 units are displayed. Values expire after two hours or when the UTC date no
-longer matches the Today or Tomorrow label. The frontend shows two decimals.
+longer matches the Today or Tomorrow label. The API remains in kWh/m²;
+the frontend displays whole Wh/m².
 No retained MQTT messages or Home Assistant changes are required.
 
 ### Initial mapping

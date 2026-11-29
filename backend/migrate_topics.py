@@ -10,6 +10,12 @@ import tempfile
 from dashboard import parse_mapping
 
 LEGACY_DEFAULTS = {
+    "victron_battery_charge_w": {
+        "topic": "power_production/victron/battery_power",
+        "field": None,
+        "multiplier": 1,
+        "enabled": False,
+    },
     "loads_w": {
         "sources": [
             {
@@ -49,7 +55,8 @@ def upgraded_mapping(current, defaults):
     """Preserve custom mappings, including explicitly disabled fields."""
     result = dict(current)
     for field in ("loads_w", "victron_ac_w", "victron_total_w", "victron_min_soc",
-                  "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2"):
+                  "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2",
+                  "victron_battery_charge_w"):
         if field not in result or (field in LEGACY_DEFAULTS and
                                   result[field] == LEGACY_DEFAULTS[field]):
             result[field] = defaults[field]
@@ -65,7 +72,7 @@ def migrate(path, template):
     parse_mapping(updated)
     if updated == current:
         return
-    backup = path.with_name(path.name + ".pre-v0.8")
+    backup = path.with_name(path.name + ".pre-v0.9.5")
     if not backup.exists():
         with backup.open("xb") as target, path.open("rb") as source:
             os.fchmod(target.fileno(), 0o600)

@@ -8,7 +8,8 @@
   },
   "stale_after_seconds": 180,
   "battery_capacity_kwh": {
-    "solaredge": 9.0,
-    "victron": 32.0
-  }
+    "solaredge": 9,
+    "victron": 32
+  },
+  "forecast_thresholds_wh_m2": null
 }

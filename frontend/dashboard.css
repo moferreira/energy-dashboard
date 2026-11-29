@@ -345,3 +345,23 @@ span.connection[data-direction="reverse"]::after {
   #stored-energy .info-reading .caption { font-size: 1rem; }
   #stored-energy .info-total .info-value { font-size: 1.2rem; }
 }
+
+/* Human-readable status, independent of colour perception. */
+#minimum-reserve .reserve-caption { font-size: 1.05rem; line-height: 1.2; }
+#minimum-reserve .value { margin: auto 0; }
+#minimum-reserve .battery-track { flex-shrink: 0; }
+#minimum-reserve .label { font-size: clamp(1rem, 1.4vw, 1.45rem); }
+.forecast-label { display: flex; flex-direction: column; min-width: 0; gap: .12rem; }
+.forecast-level { color: #d3e2ef; font-size: .85rem; line-height: 1.2; }
+.victron-side .victron-value { font-size: 1.8rem; }
+@media (min-width: 60rem) and (max-width: 77rem) {
+  .victron-side .victron-value { font-size: 1.35rem; }
+}
+@media (max-width: 59.999rem) {
+  .victron-side .victron-value { font-size: 1.2rem; }
+  #minimum-reserve .reserve-caption { font-size: .9rem; }
+  .forecast-level { font-size: .8rem; }
+}
+@media (max-width: 26rem) {
+  .victron-side .victron-value { font-size: .9rem; }
+}

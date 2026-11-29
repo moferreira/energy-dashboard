@@ -4,7 +4,7 @@ from pathlib import Path
 import time
 import unittest
 from unittest.mock import patch
-from dashboard import Store, parse_mapping, read_source, battery_capacities, forecast_date
+from dashboard import Store, parse_mapping, read_source, battery_capacities, forecast_date, forecast_thresholds, forecast_level
 from migrate_config import upgraded_config
 from migrate_topics import LEGACY_DEFAULTS, upgraded_mapping
 
@@ -20,6 +20,41 @@ class DashboardTests(unittest.TestCase):
 
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
+
+    def test_battery_flow_and_forecast_levels(self):
+        self.ingest("victron/battery_power", 250)
+        self.assertEqual(self.store.snapshot()["victron_battery_charge_w"], 250)
+        self.ingest("victron/battery_power", -300)
+        self.assertEqual(self.store.snapshot()["victron_battery_charge_w"], -300)
+        self.store.values[("victron_battery_charge_w", 0)] = (-300, time.monotonic() - 181)
+        self.assertIsNone(self.store.snapshot()["victron_battery_charge_w"])
+        self.assertIsNone(self.store.snapshot()["forecast_today_level"])
+        # Synthetic cutoffs for testing only, not operating defaults.
+        limits = forecast_thresholds({"forecast_thresholds_wh_m2":
+                                      {"low_upper": 1000, "high_lower": 3000}})
+        for energy, label in ((0, "Low"), (1, "Moderate"), (2.9, "Moderate"),
+                              (3, "High"), (None, None)):
+            self.assertEqual(forecast_level(energy, limits), label)
+        self.assertIsNone(forecast_level(2, None))
+        for bad in ({"low_upper": 3, "high_lower": 1}, {"low_upper": 0, "high_lower": 2}):
+            with self.assertRaises(ValueError):
+                forecast_thresholds({"forecast_thresholds_wh_m2": bad})
+        store = Store({"forecast_thresholds_wh_m2": limits}, self.mapping)
+        store.set_connected(True)
+        day = forecast_date("forecast_today_kwh_m2")
+        store.ingest(PREFIX + "power_data/forecast/today",
+                     {"timestamp": datetime.now(timezone.utc).isoformat(),
+                      "date": day, "start": day + "T00:00:00Z", "interval": 3600,
+                      "scale": 1, "unit": "W/m²", "values": [100] * 24})
+        self.assertEqual(store.snapshot()["forecast_today_level"], "Moderate")
+        store.set_connected(False)
+        self.assertIsNone(store.snapshot()["forecast_today_level"])
+        current = dict(self.mapping)
+        current["victron_battery_charge_w"] = LEGACY_DEFAULTS["victron_battery_charge_w"]
+        self.assertEqual(upgraded_mapping(current, self.mapping)["victron_battery_charge_w"],
+                         self.mapping["victron_battery_charge_w"])
+        current["victron_battery_charge_w"] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)["victron_battery_charge_w"])
 
     def test_solar_forecast(self):
         today = [0,0,0,0,0,0,0,5,81,203,325,445,446,417,318,184,63,1,0,0,0,0,0,0]
@@ -229,7 +264,7 @@ class DashboardTests(unittest.TestCase):
         self.assertIsNone(self.store.snapshot()["grid_w"])
 
     def test_disabled_and_configurable_sources(self):
-        self.assertNotIn(PREFIX + "victron/battery_power", self.store.topics)
+        self.assertIn(PREFIX + "victron/battery_power", self.store.topics)
         self.assertNotIn(PREFIX + "solaredge/battery_power_kw", self.store.topics)
         self.assertIsNone(self.store.snapshot()["solaredge_battery_discharge_w"])
         custom = Store({}, {"grid_w": {"topic": "other", "field": None, "multiplier": -1},

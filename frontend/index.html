@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.9.4">
-  <script defer src="dashboard.js?v=0.9.4"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.9.5">
+  <script defer src="dashboard.js?v=0.9.5"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -153,7 +153,7 @@
         <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-solar"/></svg>
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
-      <div class="caption">DC solar</div>
+      <div class="caption">Solar production</div>
     </section>
     <section class="information-panels" aria-label="Energy information">
       <section class="card information-card" id="stored-energy" aria-labelledby="stored-energy-label">
@@ -178,10 +178,11 @@
       </section>
       <section class="card information-card" id="minimum-reserve" data-reserve-status="unknown" aria-labelledby="minimum-reserve-label">
         <div class="card-heading">
-          <h2 class="label" id="minimum-reserve-label">Minimum Reserve</h2>
+          <h2 class="label" id="minimum-reserve-label">Tomorrow's Reserve</h2>
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
         </div>
         <div class="value unavailable"><span class="reading">—</span><span class="unit percent">%</span></div>
+        <div class="caption reserve-caption" id="reserve-status">Reserve status unavailable</div>
         <div class="battery-track" role="img" aria-label="Reserve status unavailable" title="Reserve status unavailable"><div class="battery-fill" style="width: 0%"></div></div>
       </section>
       <section class="card information-card" id="solar-forecast" aria-labelledby="solar-forecast-label">
@@ -191,11 +192,11 @@
         </div>
         <div class="info-readings">
           <div class="info-reading" id="forecast-today">
-            <span class="caption">Today</span>
+            <span class="forecast-label"><span class="caption">Today</span><span class="forecast-level" id="forecast-today-level" hidden></span></span>
             <div class="info-value unavailable"><span class="reading">—</span><span class="unit">Wh/m²</span></div>
           </div>
           <div class="info-reading" id="forecast-tomorrow">
-            <span class="caption">Tomorrow</span>
+            <span class="forecast-label"><span class="caption">Tomorrow</span><span class="forecast-level" id="forecast-tomorrow-level" hidden></span></span>
             <div class="info-value unavailable"><span class="reading">—</span><span class="unit">Wh/m²</span></div>
           </div>
         </div>

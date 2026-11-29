@@ -44,6 +44,31 @@ def battery_capacities(cfg):
     return result
 
 
+def forecast_thresholds(cfg):
+    """Optional historical cutoffs in displayed Wh/m²; never invent defaults."""
+    thresholds = cfg.get("forecast_thresholds_wh_m2")
+    if thresholds is None:
+        return None
+    if not isinstance(thresholds, dict) or set(thresholds) != {"low_upper", "high_lower"}:
+        raise ValueError("Invalid forecast_thresholds_wh_m2")
+    low = number(thresholds["low_upper"])
+    high = number(thresholds["high_lower"])
+    if low is None or high is None or not 0 < low < high:
+        raise ValueError("Forecast thresholds must satisfy 0 < low_upper < high_lower")
+    return {"low_upper": low, "high_lower": high}
+
+
+def forecast_level(energy, thresholds):
+    if energy is None or thresholds is None:
+        return None
+    wh = energy * 1000
+    if wh < thresholds["low_upper"]:
+        return "Low"
+    if wh >= thresholds["high_lower"]:
+        return "High"
+    return "Moderate"
+
+
 def stored_energy(soc, capacity):
     if soc is None or capacity is None:
         return None
@@ -126,6 +151,7 @@ def load_config(path):
     if max_age is None or not 5 <= max_age <= 3600:
         raise ValueError("stale_after_seconds must be between 5 and 3600")
     battery_capacities(cfg)
+    forecast_thresholds(cfg)
     return cfg
 
 
@@ -211,6 +237,7 @@ class Store:
         self.values = {}
         self.max_age = cfg.get("stale_after_seconds", 180)
         self.capacities = battery_capacities(cfg)
+        self.forecast_thresholds = forecast_thresholds(cfg)
         self.rules = parse_mapping(mapping)
         self.field_max_age = {field: mapping[field].get("stale_after_seconds", self.max_age)
                               for field in self.rules}
@@ -274,8 +301,10 @@ class Store:
             if field in ("loads_w", "smartsolar_w") and value < 0:
                 continue
             result[field] = value
-        # The net battery charge is an internal measurement, not a display value.
-        result.pop("victron_battery_charge_w")
+        # Positive net battery power means charging; used by the DC battery branch.
+        for day in ("today", "tomorrow"):
+            result["forecast_" + day + "_level"] = forecast_level(
+                result["forecast_" + day + "_kwh_m2"], self.forecast_thresholds)
         for battery in ("solaredge", "victron"):
             result[battery + "_energy_kwh"] = stored_energy(
                 result[battery + "_soc"], self.capacities.get(battery))

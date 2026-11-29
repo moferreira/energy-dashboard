@@ -38,10 +38,18 @@ function displayReserve(target, actual) {
   const status = !valid ? "unknown" : actual >= target ? "met" : "below";
   card.dataset.reserveStatus = status;
   const description = status === "unknown" ? "Reserve status unavailable" :
-    status === "met" ? "Minimum reserve met" : "Below minimum reserve";
+    status === "met" ? "Reserve sufficient" : "Reserve insufficient";
+  byId("reserve-status").textContent = description;
   const track = card.querySelector(".battery-track");
   track.setAttribute("aria-label", description);
   track.title = description;
+}
+
+function displayForecastLevel(day, value) {
+  const label = byId("forecast-" + day + "-level");
+  const valid = ["Low", "Moderate", "High"].includes(value);
+  label.textContent = valid ? value : "";
+  label.hidden = !valid;
 }
 
 function direction(value) {
@@ -196,6 +204,8 @@ function render(data, disconnected = false) {
   displayReserve(data.victron_min_soc, data.victron_soc);
   displayWattHours("forecast-today", data.forecast_today_kwh_m2);
   displayWattHours("forecast-tomorrow", data.forecast_tomorrow_kwh_m2);
+  displayForecastLevel("today", data.forecast_today_level);
+  displayForecastLevel("tomorrow", data.forecast_tomorrow_level);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);
@@ -203,8 +213,8 @@ function render(data, disconnected = false) {
   arrow("solar-loads", solar);
   arrow("smartsolar-battery", data.smartsolar_w);
   arrow("battery-victron", data.victron_dc_w);
-  // No direct battery power is exposed by the current backend.
-  arrow("bus-battery", null);
+  // Positive battery power is charging (DC junction towards battery).
+  arrow("bus-battery", data.victron_battery_charge_w);
   arrow("se-battery-solar", data.solaredge_battery_discharge_w);
 
   const status = byId("data-status");

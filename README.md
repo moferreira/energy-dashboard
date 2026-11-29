@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.4 — highlight power absorption
+## v0.9.5 — clearer reserve, forecast and battery flow
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card repeats the Grid reading on the left (red when importing),
@@ -78,7 +78,7 @@ The private dashboard.json contains:
 ```
 
 The installer adds missing capacities on upgrade, retains existing values
-and broker settings, and creates a protected dashboard.json.pre-v0.6 backup.
+and broker settings, and creates a protected dashboard.json.pre-v0.9.5 backup.
 The backend estimates stored energy as usable capacity multiplied by SoC / 100.
 The total is calculated before rounding. The API remains in kWh; the frontend
 converts to Wh and rounds to the nearest whole watt-hour.
@@ -86,7 +86,7 @@ An unavailable SoC or capacity makes its energy and the combined total
 unavailable. The estimate does not deduct a separately configured operating
 reserve or account for conversion losses. Stored Energy needs no additional MQTT topics.
 
-The Minimum Reserve card uses solar_forecast/tomorrow/min_soc (JSON value,
+The Tomorrow's Reserve card uses solar_forecast/tomorrow/min_soc (JSON value,
 unit %). Its percentage and bar length represent the reserve target, not the
 current state of charge. The bar is green when current Victron SoC meets or
 exceeds the target, red below it, and grey if the current SoC is unavailable.
@@ -95,6 +95,7 @@ The comparison uses unrounded values, while the percentage display rounds
 as on the Victron battery card. The calculated reserve in kWh remains in the
 SSE API but is no longer displayed. SolarEdge is not included in the comparison.
 The regular freshness and missing-data policy applies; export control is unchanged.
+The visible status reads Reserve sufficient, Reserve insufficient or Reserve status unavailable.
 
 ## MQTT input
 
@@ -104,7 +105,7 @@ the destination does not exist. On upgrade to v0.5 it replaces only the exact
 legacy AC load and Victron AC defaults, adds missing readings, and retains
 custom mappings. On upgrade to v0.7 it also adds the missing minimum-reserve
 mapping. On upgrade to v0.8 it adds the two forecast mappings and retains a
-protected mqtt_topics.json.pre-v0.8 backup when changed.
+protected mqtt_topics.json.pre-v0.9.5 backup when changed.
 Edit that deployed file, then restart:
 
 ```bash
@@ -138,6 +139,14 @@ longer matches the Today or Tomorrow label. The API remains in kWh/m²;
 the frontend displays whole Wh/m².
 No retained MQTT messages or Home Assistant changes are required.
 
+Optional qualitative forecast levels use the private dashboard.json setting
+`forecast_thresholds_wh_m2`: null by default, or an object containing
+`low_upper` and `high_lower`, in Wh/m², with 0 < low_upper < high_lower.
+Below the first threshold is Low, at or above the second is High, and the
+middle is Moderate. Select these cutoffs from local historical irradiation;
+no classification is shown until they are configured. These labels describe
+irradiation, not predicted battery sufficiency.
+
 ### Initial mapping
 
 | Dashboard field | Source / calculation |
@@ -155,7 +164,7 @@ No retained MQTT messages or Home Assistant changes are required.
 | victron_total_w | victron/total_power (signed AC Out minus AC In) |
 | victron_dc_w | Not configured |
 | victron_state | Optional legacy field; no longer displayed |
-| victron_battery_charge_w | victron/battery_power; disabled until sign and units are confirmed |
+| victron_battery_charge_w | victron/battery_power; positive charging, negative discharging, drives battery branch |
 | solaredge_battery_discharge_w | solaredge/battery_power_kw; disabled until sign is confirmed |
 
 Production topics use the full power_production/ prefix. The Home Assistant
@@ -167,8 +176,11 @@ against actual import/export. For Victron DC flow, map a direct measurement
 or a sum of verified sources (SmartSolar output minus net battery charge,
 if no other significant DC loads exist). Positive DC power means DC bus to
 MultiPlus; positive SolarEdge battery power means discharge to the inverter.
-The Victron battery card represents the common DC bus; net battery charge
-alone does not establish the inverter DC port direction.
+The Victron battery branch uses net battery power; its arrow points towards
+the battery when charging and away when discharging. Net battery charge
+alone does not establish the inverter DC port direction. The installer upgrades
+the exact previously disabled default mapping while preserving custom mappings.
+The SolarEdge battery remains disabled until its sign is verified.
 
 ## Security and deployment
 

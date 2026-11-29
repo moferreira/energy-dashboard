@@ -58,7 +58,7 @@
     "topic": "power_production/victron/battery_power",
     "field": null,
     "multiplier": 1,
-    "enabled": false
+    "enabled": true
   },
   "solaredge_battery_discharge_w": {
     "topic": "power_production/solaredge/battery_power_kw",

@@ -299,3 +299,7 @@ span.connection[data-direction="reverse"]::after {
 @media (max-width: 59.999rem) {
   #solar-forecast .info-reading .caption { font-size: .85rem; }
 }
+
+/* The bar length represents the target; its colour compares actual SoC with it. */
+#minimum-reserve[data-reserve-status="below"] .battery-fill { background: #ff626b; }
+#minimum-reserve[data-reserve-status="unknown"] .battery-fill { background: #8593a1; }

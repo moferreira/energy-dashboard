@@ -19,6 +19,19 @@ function displayBattery(id, value) {
     isNumber(value) ? Math.min(100, Math.max(0, value)) + "%" : "0%";
 }
 
+function displayReserve(target, actual) {
+  displayBattery("minimum-reserve", target);
+  const card = byId("minimum-reserve");
+  const valid = isNumber(target) && isNumber(actual);
+  const status = !valid ? "unknown" : actual >= target ? "met" : "below";
+  card.dataset.reserveStatus = status;
+  const description = status === "unknown" ? "Reserve status unavailable" :
+    status === "met" ? "Minimum reserve met" : "Below minimum reserve";
+  const track = card.querySelector(".battery-track");
+  track.setAttribute("aria-label", description);
+  track.title = description;
+}
+
 function direction(value) {
   if (!isNumber(value)) return "unknown";
   if (Math.round(Math.abs(value)) === 0) return "idle";
@@ -159,8 +172,7 @@ function render(data, disconnected = false) {
   displayNumber("solaredge-energy", data.solaredge_energy_kwh, false, 1);
   displayNumber("victron-energy", data.victron_energy_kwh, false, 1);
   displayNumber("total-energy", data.total_energy_kwh, false, 1);
-  displayNumber("reserve-soc", data.victron_min_soc, false, 1);
-  displayNumber("reserve-energy", data.victron_min_energy_kwh, false, 1);
+  displayReserve(data.victron_min_soc, data.victron_soc);
   displayNumber("forecast-today", data.forecast_today_kwh_m2, false, 2);
   displayNumber("forecast-tomorrow", data.forecast_tomorrow_kwh_m2, false, 2);
 

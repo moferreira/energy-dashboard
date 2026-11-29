@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.8 — daily solar irradiation forecast
+## v0.9 — visual minimum battery reserve
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card shows signed AC
@@ -13,7 +13,8 @@ flows have no arrow. MQTT disconnect clears all readings immediately.
 
 An independent information row below the electrical diagram shows stored
 energy in each battery and their combined total, in kWh. A second card shows
-tomorrow's minimum Victron reserve in percent and kWh. A third card shows
+tomorrow's minimum Victron reserve as a percentage and a battery-style bar.
+A third card shows
 today's and tomorrow's daily solar irradiation forecast in kWh/m². Additional cards
 can be added without wiring connections.
 
@@ -78,10 +79,14 @@ unavailable. The estimate does not deduct a separately configured operating
 reserve or account for conversion losses. Stored Energy needs no additional MQTT topics.
 
 The Minimum Reserve card uses solar_forecast/tomorrow/min_soc (JSON value,
-unit %), multiplied by the configured Victron capacity / 100 for kWh.
-This is the reserve target, not the current state of charge. It does not
-include SolarEdge or change the export control. The regular freshness and
-missing-data policy applies.
+unit %). Its percentage and bar length represent the reserve target, not the
+current state of charge. The bar is green when current Victron SoC meets or
+exceeds the target, red below it, and grey if the current SoC is unavailable.
+If the target is unavailable, the value is a dash and the bar is empty.
+The comparison uses unrounded values, while the percentage display rounds
+as on the Victron battery card. The calculated reserve in kWh remains in the
+SSE API but is no longer displayed. SolarEdge is not included in the comparison.
+The regular freshness and missing-data policy applies; export control is unchanged.
 
 ## MQTT input
 

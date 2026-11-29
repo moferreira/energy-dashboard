@@ -34,8 +34,44 @@ can be added without wiring connections.
 
 ## Installation on Debian 13 / Apache2
 
-Run as root, without sudo. On a fresh machine run ./install-dependencies.sh.
-Clone into /root/energy-dashboard, then:
+### Full installation on a minimal Debian 13 VM
+
+Run as root, without sudo. Git and Apache do not need to be installed in advance.
+Install the HTTPS downloader if necessary, download the bootstrap script, and
+execute it locally:
+
+```bash
+apt-get update
+apt-get install -y --no-install-recommends ca-certificates curl
+curl -fsSL https://raw.githubusercontent.com/moferreira/energy-dashboard/main/install.sh -o /root/install.sh
+bash /root/install.sh
+```
+
+The bootstrap installs the required system packages without a general OS
+upgrade, enables Apache, clones or fast-forward updates the repository over
+HTTPS, prompts for broker settings (password hidden), and invokes the
+unchanged install_dashboard.sh. No GitHub login is needed. It reports whether
+MQTT connects after deployment; an offline broker does not prevent installation.
+The development dependency script remains available but is not required.
+
+To recover an existing deployment, securely copy both private configuration
+files to a directory outside the repository, such as /root/dashboard-backup,
+and on the clean VM run:
+
+```bash
+bash /root/install.sh --restore-config /root/dashboard-backup
+```
+
+The backup directory must contain dashboard.json and mqtt_topics.json.
+Restore refuses to overwrite an existing configuration; subsequent runs
+without the restore option preserve the current settings. The default
+SolarEdge sign remains unconfirmed unless restored or configured locally.
+Never commit the backup files. The bootstrap does not install optional
+mosquitto-clients or development packages.
+
+### Routine updates and manual installation
+
+For an existing deployment, use:
 
 ```bash
 cd /root/energy-dashboard

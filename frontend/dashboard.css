@@ -372,3 +372,27 @@ span.connection[data-direction="reverse"]::after {
 @media (max-width: 59.999rem) {
   .battery-status { font-size: .9rem; }
 }
+
+/* Home load breakdown uses the Stored Energy style. */
+#ac-loads .home-load-readings { gap: .22rem; margin: auto 0; }
+#ac-loads .info-reading .caption { font-size: 1.15rem; }
+#ac-loads .info-value { font-size: 1.45rem; }
+#ac-loads .info-total { padding-top: .3rem; }
+#ac-loads .info-total .info-value { font-size: 1.85rem; }
+@media (min-width: 60rem) and (max-width: 77rem) {
+  #ac-loads .info-reading .caption { font-size: 1rem; }
+  #ac-loads .info-value { font-size: 1.25rem; }
+  #ac-loads .info-total .info-value { font-size: 1.5rem; }
+}
+@media (max-width: 59.999rem) {
+  #ac-loads .info-reading .caption { font-size: .85rem; white-space: normal; }
+  #ac-loads .info-value { font-size: 1.15rem; }
+  #ac-loads .info-total .info-value { font-size: 1.35rem; }
+}
+@media (max-width: 26rem) {
+  #ac-loads .info-reading { gap: .2rem; }
+  #ac-loads .info-reading .caption { font-size: .75rem; }
+  #ac-loads .info-value { font-size: .95rem; }
+  #ac-loads .info-value .unit { font-size: .7rem; }
+  #ac-loads .info-total .info-value { font-size: 1.1rem; }
+}

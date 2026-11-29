@@ -16,6 +16,7 @@ FIELDS = (
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
     "victron_battery_charge_w", "solaredge_battery_discharge_w", "victron_min_soc",
     "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2",
+    "loads_ground_w", "loads_first_floor_w", "loads_gym_w",
 )
 FORECAST_FIELDS = ("forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2")
 
@@ -308,7 +309,8 @@ class Store:
                 continue
             if field in ("victron_soc", "solaredge_soc", "victron_min_soc") and not 0 <= value <= 100:
                 continue
-            if field in ("loads_w", "smartsolar_w") and value < 0:
+            if field in ("loads_w", "smartsolar_w", "loads_ground_w",
+                         "loads_first_floor_w", "loads_gym_w") and value < 0:
                 continue
             result[field] = value
         # Zero is unambiguous. Never infer direction from an unverified sign.

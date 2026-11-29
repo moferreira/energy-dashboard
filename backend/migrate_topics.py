@@ -62,7 +62,8 @@ def upgraded_mapping(current, defaults):
     result = dict(current)
     for field in ("loads_w", "victron_ac_w", "victron_total_w", "victron_min_soc",
                   "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2",
-                  "victron_battery_charge_w", "solaredge_battery_discharge_w"):
+                  "victron_battery_charge_w", "solaredge_battery_discharge_w",
+                  "loads_ground_w", "loads_first_floor_w", "loads_gym_w"):
         if field not in result or (field in LEGACY_DEFAULTS and
                                   result[field] == LEGACY_DEFAULTS[field]):
             result[field] = defaults[field]
@@ -78,7 +79,7 @@ def migrate(path, template):
     parse_mapping(updated)
     if updated == current:
         return
-    backup = path.with_name(path.name + ".pre-v0.9.6")
+    backup = path.with_name(path.name + ".pre-v0.9.7")
     if not backup.exists():
         with backup.open("xb") as target, path.open("rb") as source:
             os.fchmod(target.fileno(), 0o600)

@@ -2,10 +2,11 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.6 — battery charging and discharging status
+## v0.9.7 — home load breakdown
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
-display live measurements received over MQTT. The Victron card repeats the Grid reading on the left (red when importing),
+display live measurements received over MQTT. Home Loads shows Ground,
+First Floor and Gym consumption above the independently published total. The Victron card repeats the Grid reading on the left (red when importing),
 shows signed AC output on the right, and emphasizes signed net inverter power
 (Total) below an inverted T separator. All readings remain in watts. SolarEdge shows signed AC power with Supplying,
 Consuming or Idle captions. Negative SolarEdge power and negative Victron
@@ -105,7 +106,7 @@ the destination does not exist. On upgrade to v0.5 it replaces only the exact
 legacy AC load and Victron AC defaults, adds missing readings, and retains
 custom mappings. On upgrade to v0.7 it also adds the missing minimum-reserve
 mapping. On upgrade to v0.8 it adds the two forecast mappings and retains a
-protected mqtt_topics.json.pre-v0.9.6 backup when changed.
+protected mqtt_topics.json.pre-v0.9.7 backup when changed.
 Edit that deployed file, then restart:
 
 ```bash
@@ -160,12 +161,20 @@ irradiation, not predicted battery sufficiency.
 | smartsolar_w | victron/smartsolar/power_kw multiplied by 1000 |
 | solaredge_ac_w | Sum of solaredge/inv1_power_kw and solaredge/inv2_power_kw, multiplied by 1000 |
 | loads_w | power_data/home_power, field value (Home Assistant total load) |
+| loads_ground_w | power_data/home_power, field ground |
+| loads_first_floor_w | power_data/home_power, field first_floor |
+| loads_gym_w | power_data/home_power, field gym |
 | victron_ac_w | victron/load_power (signed AC Out; also drives the AC output arrow) |
 | victron_total_w | victron/total_power (signed AC Out minus AC In) |
 | victron_dc_w | Not configured |
 | victron_state | Optional legacy field; no longer displayed |
 | victron_battery_charge_w | victron/battery_power; positive charging, negative discharging, drives battery branch |
 | solaredge_battery_discharge_w | solaredge/battery_power_kw; kW converted to W; direction gated by sign confirmation |
+
+The Home Assistant load payload can include ground, first_floor and gym alongside
+value (total), timestamp, scale and unit W. Missing individual readings are shown
+as dashes; the existing value field remains the source of the total and its arrow.
+All readings are rounded individually only for display.
 
 Production topics use the full power_production/ prefix. The Home Assistant
 load topic is published directly to the dashboard broker, without that prefix.

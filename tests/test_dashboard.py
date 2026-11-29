@@ -238,6 +238,41 @@ class DashboardTests(unittest.TestCase):
         self.ingest("solaredge/inv1_power_kw", 0)
         self.assertEqual(self.store.snapshot()["solaredge_ac_w"], 2200)
 
+    def test_home_load_breakdown(self):
+        topic = "power_data/home_power"
+        fields = ("loads_ground_w", "loads_first_floor_w", "loads_gym_w", "loads_w")
+        self.store.ingest(topic, {"ground": 2391.1, "first_floor": 1916.9,
+                                  "gym": 172.6, "value": 4480.6,
+                                  "scale": 1, "unit": "W"})
+        data = self.store.snapshot()
+        for field, expected in zip(fields, (2391.1, 1916.9, 172.6, 4480.6)):
+            self.assertAlmostEqual(data[field], expected)
+        self.store.ingest(topic, {"value": 1000, "scale": 1, "unit": "W"})
+        data = self.store.snapshot()
+        self.assertEqual(data["loads_w"], 1000)
+        for field in fields[:-1]:
+            self.assertIsNone(data[field])
+        self.store.ingest(topic, {"ground": 200, "first_floor": 300,
+                                  "gym": 0, "value": 500, "scale": 10, "unit": "W"})
+        data = self.store.snapshot()
+        self.assertEqual([data[field] for field in fields], [20, 30, 0, 50])
+        self.store.ingest(topic, {"ground": -1, "first_floor": "bad",
+                                  "gym": None, "value": 100, "unit": "W"})
+        self.assertEqual(self.store.snapshot()["loads_w"], 100)
+        for field in fields[:-1]:
+            self.assertIsNone(self.store.snapshot()[field])
+        self.store.set_connected(False)
+        for field in fields:
+            self.assertIsNone(self.store.snapshot()[field])
+
+    def test_home_load_mapping_upgrade(self):
+        current = dict(self.mapping)
+        for field in ("loads_ground_w", "loads_first_floor_w", "loads_gym_w"):
+            del current[field]
+        self.assertEqual(upgraded_mapping(current, self.mapping), self.mapping)
+        current["loads_ground_w"] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)["loads_ground_w"])
+
     def test_victron_and_home_power(self):
         self.store.ingest("power_data/home_power", {"value": 15440, "scale": 10, "unit": "W"})
         self.ingest("victron/load_power", 105)

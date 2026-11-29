@@ -85,5 +85,23 @@
     "multiplier": 1,
     "unit": "W/m²",
     "stale_after_seconds": 7200
+  },
+  "loads_ground_w": {
+    "topic": "power_data/home_power",
+    "field": "ground",
+    "multiplier": 1,
+    "unit": "W"
+  },
+  "loads_first_floor_w": {
+    "topic": "power_data/home_power",
+    "field": "first_floor",
+    "multiplier": 1,
+    "unit": "W"
+  },
+  "loads_gym_w": {
+    "topic": "power_data/home_power",
+    "field": "gym",
+    "multiplier": 1,
+    "unit": "W"
   }
 }

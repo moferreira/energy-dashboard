@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.9.6">
-  <script defer src="dashboard.js?v=0.9.6"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.9.7">
+  <script defer src="dashboard.js?v=0.9.7"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -116,7 +116,24 @@
         <h2 class="label" id="ac-loads-label">Home Loads</h2>
         <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-home"/></svg>
       </div>
-      <div class="value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+      <div class="info-readings home-load-readings">
+        <div class="info-reading" id="load-ground">
+          <span class="caption">Ground</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+        </div>
+        <div class="info-reading" id="load-first-floor">
+          <span class="caption">First Floor</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+        </div>
+        <div class="info-reading" id="load-gym">
+          <span class="caption">Gym</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+        </div>
+        <div class="info-reading info-total" id="load-total">
+          <span class="caption">Total</span>
+          <div class="info-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+        </div>
+      </div>
     </section>
 
     <section class="card" id="solaredge-battery" aria-labelledby="solaredge-battery-label">

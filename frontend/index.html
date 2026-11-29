@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.9.7">
-  <script defer src="dashboard.js?v=0.9.7"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.9.8">
+  <script defer src="dashboard.js?v=0.9.8"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -118,7 +118,7 @@
       </div>
       <div class="info-readings home-load-readings">
         <div class="info-reading" id="load-ground">
-          <span class="caption">Ground</span>
+          <span class="caption">Ground Floor</span>
           <div class="info-value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
         </div>
         <div class="info-reading" id="load-first-floor">
@@ -197,7 +197,7 @@
       </section>
       <section class="card information-card" id="minimum-reserve" data-reserve-status="unknown" aria-labelledby="minimum-reserve-label">
         <div class="card-heading">
-          <h2 class="label" id="minimum-reserve-label">Tomorrow's Reserve</h2>
+          <h2 class="label" id="minimum-reserve-label" title="Required Victron reserve for tomorrow">Required Reserve</h2>
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
         </div>
         <div class="value unavailable"><span class="reading">—</span><span class="unit percent">%</span></div>

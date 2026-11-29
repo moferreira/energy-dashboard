@@ -2,10 +2,10 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.7 — home load breakdown
+## v0.9.8 — clearer labels and consistent typography
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
-display live measurements received over MQTT. Home Loads shows Ground,
+display live measurements received over MQTT. Home Loads shows Ground Floor,
 First Floor and Gym consumption above the independently published total. The Victron card repeats the Grid reading on the left (red when importing),
 shows signed AC output on the right, and emphasizes signed net inverter power
 (Total) below an inverted T separator. All readings remain in watts. SolarEdge shows signed AC power with Supplying,
@@ -87,7 +87,7 @@ An unavailable SoC or capacity makes its energy and the combined total
 unavailable. The estimate does not deduct a separately configured operating
 reserve or account for conversion losses. Stored Energy needs no additional MQTT topics.
 
-The Tomorrow's Reserve card uses solar_forecast/tomorrow/min_soc (JSON value,
+The Required Reserve card uses solar_forecast/tomorrow/min_soc (JSON value,
 unit %). Its percentage and bar length represent the reserve target, not the
 current state of charge. The bar is green when current Victron SoC meets or
 exceeds the target, red below it, and grey if the current SoC is unavailable.
@@ -189,7 +189,7 @@ The Victron battery branch uses net battery power; its arrow points towards
 the battery when charging and away when discharging. Net battery charge
 alone does not establish the inverter DC port direction. The installer upgrades
 the exact previously disabled default mapping while preserving custom mappings.
-Both battery cards show Charging, Discharging, Idle or Unavailable while
+Both battery cards show Charging, Discharging, Idle or Unavailable in larger captions while
 retaining green state-of-charge bars. The SolarEdge battery topic is enabled
 on upgrade from the exact previous default. Zero displays Idle immediately.
 A nonzero reading displays Direction unconfirmed and no arrow until the

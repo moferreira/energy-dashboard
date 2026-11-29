@@ -338,12 +338,12 @@ span.connection[data-direction="reverse"]::after {
 
 /* Whole watt-hour totals can have five digits; retain room for the label. */
 @media (min-width: 60rem) and (max-width: 77rem) {
-  #stored-energy .info-reading .caption { font-size: 1.05rem; }
-  #stored-energy .info-total .info-value { font-size: 1.3rem; }
+  #stored-energy .info-reading .caption, #ac-loads .info-reading .caption { font-size: 1.05rem; }
+  #stored-energy .info-total .info-value, #ac-loads .info-total .info-value { font-size: 1.3rem; }
 }
 @media (max-width: 59.999rem) {
-  #stored-energy .info-reading .caption { font-size: 1rem; }
-  #stored-energy .info-total .info-value { font-size: 1.2rem; }
+  #stored-energy .info-reading .caption, #ac-loads .info-reading .caption { font-size: 1rem; }
+  #stored-energy .info-total .info-value, #ac-loads .info-total .info-value { font-size: 1.2rem; }
 }
 
 /* Human-readable status, independent of colour perception. */
@@ -368,27 +368,16 @@ span.connection[data-direction="reverse"]::after {
 
 /* Battery charge bars remain green; the status is conveyed in text and arrows. */
 #victron-battery .battery-track, #solaredge-battery .battery-track { flex-shrink: 0; }
-.battery-status { font-size: 1.05rem; line-height: 1.2; }
+.battery-status { font-size: 1.25rem; line-height: 1.2; }
 @media (max-width: 59.999rem) {
-  .battery-status { font-size: .9rem; }
+  .battery-status { font-size: 1rem; }
 }
 
-/* Home load breakdown uses the Stored Energy style. */
+/* Share the Stored Energy typography; keep four rows compact and allow long
+   labels to wrap instead of overlapping the readings on smaller displays. */
 #ac-loads .home-load-readings { gap: .22rem; margin: auto 0; }
-#ac-loads .info-reading .caption { font-size: 1.15rem; }
-#ac-loads .info-value { font-size: 1.45rem; }
+#ac-loads .info-reading .caption { white-space: normal; overflow-wrap: anywhere; }
 #ac-loads .info-total { padding-top: .3rem; }
-#ac-loads .info-total .info-value { font-size: 1.85rem; }
-@media (min-width: 60rem) and (max-width: 77rem) {
-  #ac-loads .info-reading .caption { font-size: 1rem; }
-  #ac-loads .info-value { font-size: 1.25rem; }
-  #ac-loads .info-total .info-value { font-size: 1.5rem; }
-}
-@media (max-width: 59.999rem) {
-  #ac-loads .info-reading .caption { font-size: .85rem; white-space: normal; }
-  #ac-loads .info-value { font-size: 1.15rem; }
-  #ac-loads .info-total .info-value { font-size: 1.35rem; }
-}
 @media (max-width: 26rem) {
   #ac-loads .info-reading { gap: .2rem; }
   #ac-loads .info-reading .caption { font-size: .75rem; }

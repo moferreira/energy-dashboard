@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.9.5">
-  <script defer src="dashboard.js?v=0.9.5"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.9.6">
+  <script defer src="dashboard.js?v=0.9.6"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -125,6 +125,7 @@
         <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit percent">%</span></div>
+      <div class="caption battery-status" id="solaredge-battery-status">Unavailable</div>
       <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 0%"></div></div>
       <span class="connection se-battery-solar" data-direction="unknown" aria-hidden="true"></span>
     </section>
@@ -144,6 +145,7 @@
         <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-battery"/></svg>
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit percent">%</span></div>
+      <div class="caption battery-status" id="victron-battery-status">Unavailable</div>
       <div class="battery-track" aria-hidden="true"><div class="battery-fill" style="width: 0%"></div></div>
     </section>
 

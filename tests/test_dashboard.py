@@ -21,6 +21,38 @@ class DashboardTests(unittest.TestCase):
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
 
+    def test_solaredge_battery_sign(self):
+        field = "solaredge_battery_discharge_w"
+        topic = PREFIX + "solaredge/battery_power_kw"
+        flag = "solaredge_battery_direction_unconfirmed"
+        self.store.ingest(topic, 0)
+        self.assertEqual(self.store.snapshot()[field], 0)
+        self.assertFalse(self.store.snapshot()[flag])
+        for raw in (0.5, -0.5):
+            self.store.ingest(topic, raw)
+            self.assertIsNone(self.store.snapshot()[field])
+            self.assertTrue(self.store.snapshot()[flag])
+        for multiplier in (1000, -1000):
+            mapping = dict(self.mapping)
+            mapping[field] = dict(mapping[field], multiplier=multiplier)
+            store = Store({"solaredge_battery_sign_confirmed": True}, mapping)
+            store.set_connected(True)
+            for raw in (0.5, -0.5, 0):
+                store.ingest(topic, raw)
+                self.assertEqual(store.snapshot()[field], raw * multiplier)
+                self.assertFalse(store.snapshot()[flag])
+            store.values[(field, 0)] = (500, time.monotonic() - 181)
+            self.assertIsNone(store.snapshot()[field])
+            store.set_connected(False)
+            self.assertFalse(store.snapshot()[flag])
+        with self.assertRaises(ValueError):
+            Store({"solaredge_battery_sign_confirmed": "true"}, self.mapping)
+        current = dict(self.mapping)
+        current[field] = LEGACY_DEFAULTS[field]
+        self.assertEqual(upgraded_mapping(current, self.mapping)[field], self.mapping[field])
+        current[field] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)[field])
+
     def test_battery_flow_and_forecast_levels(self):
         self.ingest("victron/battery_power", 250)
         self.assertEqual(self.store.snapshot()["victron_battery_charge_w"], 250)
@@ -265,7 +297,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_disabled_and_configurable_sources(self):
         self.assertIn(PREFIX + "victron/battery_power", self.store.topics)
-        self.assertNotIn(PREFIX + "solaredge/battery_power_kw", self.store.topics)
+        self.assertIn(PREFIX + "solaredge/battery_power_kw", self.store.topics)
         self.assertIsNone(self.store.snapshot()["solaredge_battery_discharge_w"])
         custom = Store({}, {"grid_w": {"topic": "other", "field": None, "multiplier": -1},
                             "victron_state": {"topic": "state", "field": "value"}})

@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.5 — clearer reserve, forecast and battery flow
+## v0.9.6 — battery charging and discharging status
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card repeats the Grid reading on the left (red when importing),
@@ -78,7 +78,7 @@ The private dashboard.json contains:
 ```
 
 The installer adds missing capacities on upgrade, retains existing values
-and broker settings, and creates a protected dashboard.json.pre-v0.9.5 backup.
+and broker settings, and creates a protected dashboard.json.pre-v0.9.6 backup.
 The backend estimates stored energy as usable capacity multiplied by SoC / 100.
 The total is calculated before rounding. The API remains in kWh; the frontend
 converts to Wh and rounds to the nearest whole watt-hour.
@@ -105,7 +105,7 @@ the destination does not exist. On upgrade to v0.5 it replaces only the exact
 legacy AC load and Victron AC defaults, adds missing readings, and retains
 custom mappings. On upgrade to v0.7 it also adds the missing minimum-reserve
 mapping. On upgrade to v0.8 it adds the two forecast mappings and retains a
-protected mqtt_topics.json.pre-v0.9.5 backup when changed.
+protected mqtt_topics.json.pre-v0.9.6 backup when changed.
 Edit that deployed file, then restart:
 
 ```bash
@@ -165,7 +165,7 @@ irradiation, not predicted battery sufficiency.
 | victron_dc_w | Not configured |
 | victron_state | Optional legacy field; no longer displayed |
 | victron_battery_charge_w | victron/battery_power; positive charging, negative discharging, drives battery branch |
-| solaredge_battery_discharge_w | solaredge/battery_power_kw; disabled until sign is confirmed |
+| solaredge_battery_discharge_w | solaredge/battery_power_kw; kW converted to W; direction gated by sign confirmation |
 
 Production topics use the full power_production/ prefix. The Home Assistant
 load topic is published directly to the dashboard broker, without that prefix.
@@ -180,7 +180,17 @@ The Victron battery branch uses net battery power; its arrow points towards
 the battery when charging and away when discharging. Net battery charge
 alone does not establish the inverter DC port direction. The installer upgrades
 the exact previously disabled default mapping while preserving custom mappings.
-The SolarEdge battery remains disabled until its sign is verified.
+Both battery cards show Charging, Discharging, Idle or Unavailable while
+retaining green state-of-charge bars. The SolarEdge battery topic is enabled
+on upgrade from the exact previous default. Zero displays Idle immediately.
+A nonzero reading displays Direction unconfirmed and no arrow until the
+polarity is verified. For a known charging or discharging measurement,
+set the multiplier of solaredge_battery_discharge_w in mqtt_topics.json
+to 1000 if positive source values mean discharge or -1000 if positive
+source values mean charge. Then set solaredge_battery_sign_confirmed to true
+in private dashboard.json and restart energy-dashboard. These settings
+never affect inverter controls. The sign flag defaults to false; missing
+or expired data never displays Idle.
 
 ## Security and deployment
 

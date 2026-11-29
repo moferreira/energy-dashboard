@@ -64,7 +64,7 @@
     "topic": "power_production/solaredge/battery_power_kw",
     "field": null,
     "multiplier": 1000,
-    "enabled": false
+    "enabled": true
   },
   "victron_min_soc": {
     "topic": "power_production/solar_forecast/tomorrow/min_soc",

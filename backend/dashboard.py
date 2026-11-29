@@ -44,6 +44,14 @@ def battery_capacities(cfg):
     return result
 
 
+def solaredge_battery_sign_confirmed(cfg):
+    """The mapped battery power must be positive for discharge."""
+    confirmed = cfg.get("solaredge_battery_sign_confirmed", False)
+    if type(confirmed) is not bool:
+        raise ValueError("solaredge_battery_sign_confirmed must be true or false")
+    return confirmed
+
+
 def forecast_thresholds(cfg):
     """Optional historical cutoffs in displayed Wh/m²; never invent defaults."""
     thresholds = cfg.get("forecast_thresholds_wh_m2")
@@ -152,6 +160,7 @@ def load_config(path):
         raise ValueError("stale_after_seconds must be between 5 and 3600")
     battery_capacities(cfg)
     forecast_thresholds(cfg)
+    solaredge_battery_sign_confirmed(cfg)
     return cfg
 
 
@@ -238,6 +247,7 @@ class Store:
         self.max_age = cfg.get("stale_after_seconds", 180)
         self.capacities = battery_capacities(cfg)
         self.forecast_thresholds = forecast_thresholds(cfg)
+        self.solaredge_sign_confirmed = solaredge_battery_sign_confirmed(cfg)
         self.rules = parse_mapping(mapping)
         self.field_max_age = {field: mapping[field].get("stale_after_seconds", self.max_age)
                               for field in self.rules}
@@ -301,7 +311,13 @@ class Store:
             if field in ("loads_w", "smartsolar_w") and value < 0:
                 continue
             result[field] = value
-        # Positive net battery power means charging; used by the DC battery branch.
+        # Zero is unambiguous. Never infer direction from an unverified sign.
+        se_power = result["solaredge_battery_discharge_w"]
+        unconfirmed = se_power is not None and se_power != 0 and not self.solaredge_sign_confirmed
+        result["solaredge_battery_direction_unconfirmed"] = unconfirmed
+        if unconfirmed:
+            result["solaredge_battery_discharge_w"] = None
+        # Positive Victron net battery power means charging.
         for day in ("today", "tomorrow"):
             result["forecast_" + day + "_level"] = forecast_level(
                 result["forecast_" + day + "_kwh_m2"], self.forecast_thresholds)

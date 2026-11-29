@@ -7,7 +7,7 @@ import shutil
 import sys
 import tempfile
 
-from dashboard import battery_capacities, forecast_thresholds, load_config
+from dashboard import battery_capacities, forecast_thresholds, load_config, solaredge_battery_sign_confirmed
 
 
 def upgraded_config(current, defaults):
@@ -18,7 +18,10 @@ def upgraded_config(current, defaults):
     result["battery_capacity_kwh"] = capacities
     if "forecast_thresholds_wh_m2" in defaults:
         result.setdefault("forecast_thresholds_wh_m2", defaults["forecast_thresholds_wh_m2"])
+    if "solaredge_battery_sign_confirmed" in defaults:
+        result.setdefault("solaredge_battery_sign_confirmed", defaults["solaredge_battery_sign_confirmed"])
     forecast_thresholds(result)
+    solaredge_battery_sign_confirmed(result)
     return result
 
 
@@ -29,7 +32,7 @@ def migrate(path, template):
     updated = upgraded_config(current, defaults)
     if updated == current:
         return
-    backup = path.with_name(path.name + ".pre-v0.9.5")
+    backup = path.with_name(path.name + ".pre-v0.9.6")
     if not backup.exists():
         with backup.open("xb") as target, path.open("rb") as source:
             os.fchmod(target.fileno(), 0o600)

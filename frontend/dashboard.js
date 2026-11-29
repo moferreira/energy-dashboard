@@ -31,6 +31,14 @@ function displayBattery(id, value) {
     isNumber(value) ? Math.min(100, Math.max(0, value)) + "%" : "0%";
 }
 
+// A positive charge reading means energy is entering the battery.
+function displayBatteryStatus(id, charge, unconfirmed = false) {
+  const flow = direction(charge);
+  byId(id + "-status").textContent = unconfirmed ? "Direction unconfirmed" :
+    flow === "unknown" ? "Unavailable" : flow === "idle" ? "Idle" :
+    flow === "forward" ? "Charging" : "Discharging";
+}
+
 function displayReserve(target, actual) {
   displayBattery("minimum-reserve", target);
   const card = byId("minimum-reserve");
@@ -180,6 +188,10 @@ function render(data, disconnected = false) {
   displayNumber("smartsolar", data.smartsolar_w);
   displayBattery("victron-battery", data.victron_soc);
   displayBattery("solaredge-battery", data.solaredge_soc);
+  displayBatteryStatus("victron-battery", data.victron_battery_charge_w);
+  displayBatteryStatus("solaredge-battery",
+    isNumber(data.solaredge_battery_discharge_w) ? -data.solaredge_battery_discharge_w : null,
+    data.solaredge_battery_direction_unconfirmed === true);
 
   byId("grid").querySelector(".caption").textContent =
     !isNumber(grid) ? "Unavailable" : direction(grid) === "idle" ? "Idle" :

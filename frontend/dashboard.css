@@ -365,3 +365,10 @@ span.connection[data-direction="reverse"]::after {
 @media (max-width: 26rem) {
   .victron-side .victron-value { font-size: .9rem; }
 }
+
+/* Battery charge bars remain green; the status is conveyed in text and arrows. */
+#victron-battery .battery-track, #solaredge-battery .battery-track { flex-shrink: 0; }
+.battery-status { font-size: 1.05rem; line-height: 1.2; }
+@media (max-width: 59.999rem) {
+  .battery-status { font-size: .9rem; }
+}

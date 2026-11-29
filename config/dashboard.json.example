@@ -11,5 +11,6 @@
     "solaredge": 9,
     "victron": 32
   },
-  "forecast_thresholds_wh_m2": null
+  "forecast_thresholds_wh_m2": null,
+  "solaredge_battery_sign_confirmed": false
 }

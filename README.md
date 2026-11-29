@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.10 — visible connection terminals
+## v0.9.11 — clearer connection and junction markers
 
 The approved responsive desktop/Android layout is unchanged. Required Reserve
 shares the regular card title and battery status typography. Solar Forecast
@@ -16,8 +16,8 @@ Total appear in red, indicating power absorption.
 The Grid reading describes the whole grid connection, not necessarily the
 Victron's own contribution; Total remains an independent measurement. All displayed
 numbers group thousands with a narrow non-breaking space, and information
-card units are slightly larger. Small filled circles mark each physical connection at the card edge on desktop
-and mobile. They remain visible even when a flow is idle or unknown. The solid connections have
+card units are slightly larger. Filled circles mark each physical connection at the card edge and both AC/DC
+junctions on desktop and mobile, with a shared diameter of 2.4 line widths. They remain visible even when a flow is idle or unknown. The solid connections have
 static arrows; no animations, controls, automatic demo scenarios or historical
 database are used. Missing or expired data is shown as a grey dash and unknown
 flows have no arrow. MQTT disconnect clears all readings immediately.

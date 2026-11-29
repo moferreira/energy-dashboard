@@ -12,6 +12,7 @@ body { margin: 0; min-height: 100vh; display: grid; align-items: center; }
   --column-gap: clamp(2rem, 11vw, 11.5rem);
   --row-gap: clamp(1.75rem, 8vh, 5rem);
   --line-width: .28rem;
+  --terminal-size: calc(2.4 * var(--line-width));
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -196,7 +197,10 @@ span.connection[data-direction="reverse"]::after {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.bus-overlay .bus-junction { fill: currentColor; }
+.bus-overlay .bus-junction {
+  fill: currentColor;
+  r: calc(var(--terminal-size) / 2);
+}
 .bus-overlay .bus-arrow { fill: #e0f3ff; }
 .bus-overlay .arrow-forward,
 .bus-overlay .arrow-reverse { display: none; }
@@ -387,8 +391,8 @@ span.connection[data-direction="reverse"]::after {
 .connection-port {
   position: absolute;
   z-index: 1;
-  width: calc(2 * var(--line-width));
-  height: calc(2 * var(--line-width));
+  width: var(--terminal-size);
+  height: var(--terminal-size);
   border-radius: 50%;
   background: #57728a;
   pointer-events: none;

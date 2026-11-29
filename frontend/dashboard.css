@@ -203,13 +203,33 @@ span.connection[data-direction="reverse"]::after {
 .bus-overlay [data-direction="forward"] .arrow-forward,
 .bus-overlay [data-direction="reverse"] .arrow-reverse { display: inline; }
 
-/* AC output is the main reading; net inverter power is secondary. */
-.victron-main { margin: auto 0; min-width: 0; text-align: right; }
+/* Inverted T separates the two AC sides from the net inverter reading. */
+.victron-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid #2b435a;
+  flex: 1;
+  margin-bottom: -.5rem;
+}
+.victron-side {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: .35rem .3rem .6rem 0;
+}
+#victron-ac-out {
+  justify-content: flex-end;
+  text-align: right;
+  border-left: 1px solid #2b435a;
+  padding: .35rem 0 .6rem .3rem;
+}
+#victron-grid[data-flow="forward"] .reading { color: #ff626b; }
 .victron-total-line {
   display: flex;
   align-items: baseline;
   justify-content: center;
   gap: .35rem;
+  padding-top: .5rem;
   white-space: nowrap;
 }
 .victron-value {
@@ -217,26 +237,38 @@ span.connection[data-direction="reverse"]::after {
   line-height: 1.15;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.victron-value .unit { font-size: 1rem; }
+.victron-value .unit { font-size: 1rem; margin-left: .2rem; }
+.victron-total-line .victron-value { font-size: 2rem; }
+.victron-total-line .victron-value .unit { font-size: 1.15rem; }
 @media (min-width: 60rem) and (max-width: 77rem) {
-  .victron-value { font-size: 1.4rem; }
-  .victron-value .unit { font-size: .95rem; }
+  .victron-value { font-size: 1.25rem; }
+  .victron-value .unit { font-size: .85rem; }
+  .victron-total-line .victron-value { font-size: 1.6rem; }
+  .victron-total-line .victron-value .unit { font-size: 1rem; }
 }
 @media (max-width: 59.999rem) {
-  .victron-value { font-size: 1.2rem; }
-  .victron-value .unit { font-size: .85rem; }
+  .victron-split { margin-bottom: -.35rem; }
+  .victron-value { font-size: 1.15rem; }
+  .victron-value .unit { font-size: .75rem; }
+  .victron-total-line .victron-value { font-size: 1.45rem; }
+  .victron-total-line .victron-value .unit { font-size: .9rem; }
 }
 @media (max-width: 26rem) {
   /* Allow four/five-digit powers with a grouping space on narrow phones. */
-  #grid .value, #victron .value, #ac-loads .value,
+  #grid .value, #ac-loads .value,
   #solaredge .value, #smartsolar .value { font-size: 1.9rem; }
-  #grid .value .unit, #victron .value .unit, #ac-loads .value .unit,
+  #grid .value .unit, #ac-loads .value .unit,
   #solaredge .value .unit, #smartsolar .value .unit { font-size: .95rem; }
+  .victron-side { padding-right: .18rem; }
+  #victron-ac-out { padding-left: .18rem; }
+  .victron-value { font-size: .9rem; }
+  .victron-value .unit { font-size: .65rem; margin-left: .1rem; }
   .victron-total-line { gap: .25rem; }
   .victron-total-line .caption { font-size: .8rem; }
-  .victron-value { font-size: 1.05rem; }
-  .victron-value .unit { font-size: .8rem; }
+  .victron-total-line .victron-value { font-size: 1.25rem; }
+  .victron-total-line .victron-value .unit { font-size: .8rem; }
 }
 
 /* Highlight grid import without changing the unit, caption or other readings. */

@@ -179,6 +179,13 @@ function render(data, disconnected = false) {
     !isNumber(solar) ? "AC power" : direction(solar) === "idle" ? "AC power" :
     solar > 0 ? "AC output" : "AC importing";
 
+  displayNumber("victron-grid", grid, true);
+  byId("victron-grid").dataset.flow = direction(grid);
+  const gridDescription = !isNumber(grid) ? "Grid power unavailable" :
+    direction(grid) === "idle" ? "Grid idle" :
+    grid > 0 ? "Grid importing" : "Grid exporting";
+  byId("victron-grid").title = gridDescription;
+  byId("victron-grid").setAttribute("aria-label", gridDescription);
   displayNumber("victron-ac-out", data.victron_ac_w);
   displayNumber("victron-total", data.victron_total_w);
   displayWattHours("solaredge-energy", data.solaredge_energy_kwh);

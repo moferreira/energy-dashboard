@@ -2,11 +2,14 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.2 — improved numeric readability
+## v0.9.3 — split Victron power display
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
-display live measurements received over MQTT. The Victron card shows signed AC output as its main number, with signed net
-inverter power (Total) centred below. Both remain in watts. All displayed
+display live measurements received over MQTT. The Victron card repeats the Grid reading on the left (red when importing),
+shows signed AC output on the right, and emphasizes signed net inverter power
+(Total) below an inverted T separator. All readings remain in watts.
+The Grid reading describes the whole grid connection, not necessarily the
+Victron's own contribution; Total remains an independent measurement. All displayed
 numbers group thousands with a narrow non-breaking space, and information
 card units are slightly larger. The solid connections have
 static arrows; no animations, controls, automatic demo scenarios or historical

@@ -272,7 +272,9 @@ span.connection[data-direction="reverse"]::after {
 }
 
 /* Highlight grid import without changing the unit, caption or other readings. */
-#grid[data-flow="forward"] .reading { color: #ff626b; }
+#grid[data-flow="forward"] .reading,
+#solaredge[data-flow="reverse"] .reading,
+#victron-total[data-flow="reverse"] .reading { color: #ff626b; }
 
 /* Independent information row, with the same cards but no electrical links. */
 .information-panels {

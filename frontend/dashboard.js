@@ -167,7 +167,8 @@ function render(data, disconnected = false) {
   displayNumber("grid", grid, true);
   byId("grid").dataset.flow = direction(grid);
   displayNumber("ac-loads", data.loads_w);
-  displayNumber("solaredge", solar, true);
+  displayNumber("solaredge", solar);
+  byId("solaredge").dataset.flow = direction(solar);
   displayNumber("smartsolar", data.smartsolar_w);
   displayBattery("victron-battery", data.victron_soc);
   displayBattery("solaredge-battery", data.solaredge_soc);
@@ -176,8 +177,8 @@ function render(data, disconnected = false) {
     !isNumber(grid) ? "Unavailable" : direction(grid) === "idle" ? "Idle" :
     grid > 0 ? "Importing" : "Exporting";
   byId("solaredge").querySelector(".caption").textContent =
-    !isNumber(solar) ? "AC power" : direction(solar) === "idle" ? "AC power" :
-    solar > 0 ? "AC output" : "AC importing";
+    !isNumber(solar) ? "Unavailable" : direction(solar) === "idle" ? "Idle" :
+    solar > 0 ? "Supplying" : "Consuming";
 
   displayNumber("victron-grid", grid, true);
   byId("victron-grid").dataset.flow = direction(grid);
@@ -188,6 +189,7 @@ function render(data, disconnected = false) {
   byId("victron-grid").setAttribute("aria-label", gridDescription);
   displayNumber("victron-ac-out", data.victron_ac_w);
   displayNumber("victron-total", data.victron_total_w);
+  byId("victron-total").dataset.flow = direction(data.victron_total_w);
   displayWattHours("solaredge-energy", data.solaredge_energy_kwh);
   displayWattHours("victron-energy", data.victron_energy_kwh);
   displayWattHours("total-energy", data.total_energy_kwh);

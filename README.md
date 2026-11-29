@@ -2,12 +2,14 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.3 — split Victron power display
+## v0.9.4 — highlight power absorption
 
 The approved responsive desktop/Android layout is unchanged. The seven cards
 display live measurements received over MQTT. The Victron card repeats the Grid reading on the left (red when importing),
 shows signed AC output on the right, and emphasizes signed net inverter power
-(Total) below an inverted T separator. All readings remain in watts.
+(Total) below an inverted T separator. All readings remain in watts. SolarEdge shows signed AC power with Supplying,
+Consuming or Idle captions. Negative SolarEdge power and negative Victron
+Total appear in red, indicating power absorption.
 The Grid reading describes the whole grid connection, not necessarily the
 Victron's own contribution; Total remains an independent measurement. All displayed
 numbers group thousands with a narrow non-breaking space, and information

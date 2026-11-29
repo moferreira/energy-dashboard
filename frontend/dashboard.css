@@ -342,12 +342,10 @@ span.connection[data-direction="reverse"]::after {
   .information-panels { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Irradiation uses a longer unit; keep the two columns readable. */
-#solar-forecast .info-value .unit { font-size: .75rem; }
+/* Forecast units use the shared information-card typography. */
 #solar-forecast .info-reading .caption { font-size: 1.25rem; white-space: normal; }
 @media (min-width: 60rem) and (max-width: 77rem) {
   #solar-forecast .info-reading .caption { font-size: 1.05rem; }
-  #solar-forecast .info-value .unit { font-size: .9rem; }
 }
 @media (max-width: 59.999rem) {
   #solar-forecast .info-reading .caption { font-size: 1rem; }

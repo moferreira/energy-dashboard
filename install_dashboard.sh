@@ -155,7 +155,7 @@ for file in index.html dashboard.css dashboard.js; do
     curl --noproxy '*' --fail --silent --show-error --max-time 10 \
         "http://127.0.0.1/$file" | cmp -s - "$WEB_ROOT/$file"
 done
-echo "=== Dashboard v0.9.13 installed successfully ==="
+echo "=== Dashboard v0.9.14 installed successfully ==="
 echo "MQTT service: energy-dashboard.service"
 echo "Private configuration: $CONFIG"
 echo "MQTT mapping: $TOPICS"

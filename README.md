@@ -2,11 +2,12 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.13 — improve divider visibility
+## v0.9.14 — consistent forecast unit size
 
 The approved responsive desktop/Android layout is unchanged. Required Reserve
 shares the regular card title and battery status typography. Solar Forecast
-uses larger For today and For tomorrow labels. The seven cards
+uses larger For today and For tomorrow labels, and its Wh/m² unit uses the
+same font sizes as the Stored Energy units. The seven cards
 display live measurements received over MQTT. Home Loads shows Ground Floor,
 First Floor and Gym consumption above the independently published total. The Victron card repeats the Grid reading on the left (red when importing),
 shows signed AC output on the right, and emphasizes signed net inverter power

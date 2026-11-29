@@ -282,11 +282,25 @@ span.connection[data-direction="reverse"]::after {
 
 /* Independent information row, with the same cards but no electrical links. */
 .information-panels {
+  position: relative;
   grid-area: info;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--row-gap) var(--column-gap);
   align-items: stretch;
+}
+/* Divide the electrical topology from the information panels without
+   adding a grid row or changing card positions. */
+.information-panels::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--row-gap) / -2);
+  height: 1px;
+  background: #30475b;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 .information-card { min-height: 11.25rem; }
 .info-readings { display: grid; gap: .45rem; }

@@ -3,12 +3,19 @@
 const byId = id => document.getElementById(id);
 const isNumber = value => typeof value === "number" && Number.isFinite(value);
 
+// Use a narrow non-breaking space for groups of thousands.
+function formatReading(value, decimals = 0) {
+  const text = decimals ? value.toFixed(decimals) : String(Math.round(value));
+  const [whole, fraction] = text.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+  return fraction === undefined ? grouped : grouped + "." + fraction;
+}
+
 function displayNumber(id, value, absolute = false, decimals = 0) {
   const box = byId(id).querySelector(".value, .victron-value, .info-value");
   const valid = isNumber(value);
   box.querySelector(".reading").textContent = valid
-    ? (decimals ? (absolute ? Math.abs(value) : value).toFixed(decimals)
-      : String(Math.round(absolute ? Math.abs(value) : value)))
+    ? formatReading(absolute ? Math.abs(value) : value, decimals)
     : "—";
   box.classList.toggle("unavailable", !valid);
 }

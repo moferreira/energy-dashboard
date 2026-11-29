@@ -2,7 +2,7 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
-## v0.9.12 — separate topology and system information
+## v0.9.13 — improve divider visibility
 
 The approved responsive desktop/Android layout is unchanged. Required Reserve
 shares the regular card title and battery status typography. Solar Forecast
@@ -22,7 +22,7 @@ static arrows; no animations, controls, automatic demo scenarios or historical
 database are used. Missing or expired data is shown as a grey dash and unknown
 flows have no arrow. MQTT disconnect clears all readings immediately.
 
-A subtle full-width horizontal divider separates the electrical topology from
+A two-pixel blue horizontal divider separates the electrical topology from
 the independent information panels on desktop and mobile, without changing
 card positions. An independent information row below the electrical diagram shows stored
 energy in each battery and their combined total, in Wh. A second card shows

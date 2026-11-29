@@ -323,13 +323,13 @@ span.connection[data-direction="reverse"]::after {
 
 /* Irradiation uses a longer unit; keep the two columns readable. */
 #solar-forecast .info-value .unit { font-size: .75rem; }
-#solar-forecast .info-reading .caption { font-size: 1.1rem; }
+#solar-forecast .info-reading .caption { font-size: 1.25rem; white-space: normal; }
 @media (min-width: 60rem) and (max-width: 77rem) {
-  #solar-forecast .info-reading .caption { font-size: .9rem; }
+  #solar-forecast .info-reading .caption { font-size: 1.05rem; }
   #solar-forecast .info-value .unit { font-size: .9rem; }
 }
 @media (max-width: 59.999rem) {
-  #solar-forecast .info-reading .caption { font-size: .85rem; }
+  #solar-forecast .info-reading .caption { font-size: 1rem; }
 }
 
 /* The bar length represents the target; its colour compares actual SoC with it. */
@@ -347,10 +347,8 @@ span.connection[data-direction="reverse"]::after {
 }
 
 /* Human-readable status, independent of colour perception. */
-#minimum-reserve .reserve-caption { font-size: 1.05rem; line-height: 1.2; }
 #minimum-reserve .value { margin: auto 0; }
 #minimum-reserve .battery-track { flex-shrink: 0; }
-#minimum-reserve .label { font-size: clamp(1rem, 1.4vw, 1.45rem); }
 .forecast-label { display: flex; flex-direction: column; min-width: 0; gap: .12rem; }
 .forecast-level { color: #d3e2ef; font-size: .85rem; line-height: 1.2; }
 .victron-side .victron-value { font-size: 1.8rem; }
@@ -359,7 +357,6 @@ span.connection[data-direction="reverse"]::after {
 }
 @media (max-width: 59.999rem) {
   .victron-side .victron-value { font-size: 1.2rem; }
-  #minimum-reserve .reserve-caption { font-size: .9rem; }
   .forecast-level { font-size: .8rem; }
 }
 @media (max-width: 26rem) {
@@ -368,9 +365,9 @@ span.connection[data-direction="reverse"]::after {
 
 /* Battery charge bars remain green; the status is conveyed in text and arrows. */
 #victron-battery .battery-track, #solaredge-battery .battery-track { flex-shrink: 0; }
-.battery-status { font-size: 1.25rem; line-height: 1.2; }
+.battery-status, #minimum-reserve .reserve-caption { font-size: 1.25rem; line-height: 1.2; }
 @media (max-width: 59.999rem) {
-  .battery-status { font-size: 1rem; }
+  .battery-status, #minimum-reserve .reserve-caption { font-size: 1rem; }
 }
 
 /* Share the Stored Energy typography; keep four rows compact and allow long

@@ -142,17 +142,22 @@ class DashboardTests(unittest.TestCase):
             date = forecast_date(field)
             payload = {"timestamp": (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat(),
                        "date": date, "value": expected, "scale": 1, "unit": "kWh"}
+            stamp = datetime.fromisoformat(payload["timestamp"])
+            def ingest(message):
+                nonlocal stamp
+                stamp += timedelta(seconds=1)
+                self.store.ingest(topic, dict(message, timestamp=stamp.isoformat()))
             self.assertIn(topic, self.store.topics)
-            self.store.ingest(topic, payload)
+            ingest(payload)
             self.assertAlmostEqual(self.store.snapshot()[field], expected)
-            self.store.ingest(topic, dict(payload, value=expected * 100, scale=100))
+            ingest(dict(payload, value=expected * 100, scale=100))
             self.assertAlmostEqual(self.store.snapshot()[field], expected)
             for invalid in (dict(payload, value=-1), dict(payload, value=None),
                             dict(payload, unit="W"), dict(payload, date="2000-01-01"),
                             dict(payload, scale=0)):
-                self.store.ingest(topic, invalid)
+                ingest(invalid)
                 self.assertIsNone(self.store.snapshot()[field])
-            self.store.ingest(topic, payload)
+            ingest(payload)
             with patch("dashboard.forecast_date", return_value="2000-01-01"):
                 self.assertIsNone(self.store.snapshot()[field])
             self.store.values[(field, 0)] = ((expected, date), time.monotonic() - 7201)

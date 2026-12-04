@@ -2,6 +2,17 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
+## v0.9.16 — current MQTT mappings and scale correction
+
+The default topics follow the new `power_data/` namespace. Structured power
+messages use `value / scale` in watts; use multiplier 1, or -1 to reverse
+the SolarEdge battery sign. Never apply the scale a second time through
+the multiplier. Upgrades correct the known 0.1/-0.1 mistake only on the
+matching new power topics, migrate exact former defaults, and preserve
+other custom or disabled mappings. The two battery SoC values and reserve
+use a 360-second freshness limit. A changed mapping is backed up as
+`mqtt_topics.json.pre-v0.9.16`.
+
 ## v0.9.15 — production forecast card
 
 The rightmost information card shows today’s and tomorrow’s predicted solar
@@ -168,7 +179,7 @@ Each dashboard field can be null (unavailable), a single source, or a sum
 of sources. Use field: null for a scalar JSON number; a dotted path such as
 home_importing_power.value selects a nested JSON property. The enclosing scale,
 if present, divides the number. The multiplier is applied afterwards: 1000
-converts kW to W; -1 reverses a sign. An optional unit checks the enclosing
+converts a legacy scalar kW reading to W; -1 reverses a sign. For a structured W payload with scale 10, use multiplier 1 (or -1 for sign reversal), not 0.1. An optional unit checks the enclosing
 JSON unit. The state field accepts a single text source. All sources in a sum
 must be fresh and their timestamps must be within max_skew_seconds (default 10).
 No missing value is replaced by zero. Retained messages are ignored; the
@@ -212,32 +223,34 @@ irradiation, not predicted battery sufficiency.
 
 | Dashboard field | Source / calculation |
 | --- | --- |
-| grid_w | victron/grid_power (W; assumes positive import) |
-| victron_soc | energy/battery/victron/soc, field soc |
-| victron_min_soc | solar_forecast/tomorrow/min_soc, field value (%) |
+| grid_w | power_data/power/victron/ac_in (W; positive import) |
+| victron_soc | power_data/energy/battery/victron/soc, field soc |
+| victron_min_soc | power_data/settings/battery/min_soc, field value (%) |
 | forecast_today_kwh_m2 | power_data/forecast/today, integrate values |
 | forecast_tomorrow_kwh_m2 | power_data/forecast/tomorrow, integrate values |
-| solaredge_soc | energy/battery/solaredge/soc, field soc |
-| smartsolar_w | victron/smartsolar/power_kw multiplied by 1000 |
-| solaredge_ac_w | Sum of solaredge/inv1_power_kw and solaredge/inv2_power_kw, multiplied by 1000 |
+| production_forecast_today_kwh | power_data/production_forecast/today, field value |
+| production_forecast_tomorrow_kwh | power_data/production_forecast/tomorrow, field value |
+| solaredge_soc | power_data/energy/battery/solaredge/soc, field soc |
+| smartsolar_w | power_data/power/victron/smartsolar |
+| solaredge_ac_w | power_data/power/solaredge/ac (combined inverter power) |
 | loads_w | power_data/home_power, field value (Home Assistant total load) |
 | loads_ground_w | power_data/home_power, field ground |
 | loads_first_floor_w | power_data/home_power, field first_floor |
 | loads_gym_w | power_data/home_power, field gym |
-| victron_ac_w | victron/load_power (signed AC Out; also drives the AC output arrow) |
-| victron_total_w | victron/total_power (signed AC Out minus AC In) |
+| victron_ac_w | power_data/power/victron/ac_out (signed AC Out) |
+| victron_total_w | power_data/power/victron/net (signed AC Out minus AC In) |
 | victron_dc_w | Not configured |
 | victron_state | Optional legacy field; no longer displayed |
-| victron_battery_charge_w | victron/battery_power; positive charging, negative discharging, drives battery branch |
-| solaredge_battery_discharge_w | solaredge/battery_power_kw; kW converted to W; direction gated by sign confirmation |
+| victron_battery_charge_w | power_data/power/battery/victron; positive charging |
+| solaredge_battery_discharge_w | power_data/power/battery/solaredge; multiplier -1; sign confirmation required |
 
 The Home Assistant load payload can include ground, first_floor and gym alongside
 value (total), timestamp, scale and unit W. Missing individual readings are shown
 as dashes; the existing value field remains the source of the total and its arrow.
 All readings are rounded individually only for display.
 
-Production topics use the full power_production/ prefix. The Home Assistant
-load topic is published directly to the dashboard broker, without that prefix.
+The current mappings use power_data/ topics without a power_production/ prefix.
+The Home Assistant load and forecast topics are published directly to the dashboard broker.
 Positive Victron Total means net DC-to-AC conversion; negative means net AC
 absorption. AC Out is a separate measurement and determines the AC output arrow. SolarEdge AC output includes any
 battery contribution and is not gross PV production. Verify the grid sign
@@ -255,8 +268,8 @@ on upgrade from the exact previous default. Zero displays Idle immediately.
 A nonzero reading displays Direction unconfirmed and no arrow until the
 polarity is verified. For a known charging or discharging measurement,
 set the multiplier of solaredge_battery_discharge_w in mqtt_topics.json
-to 1000 if positive source values mean discharge or -1000 if positive
-source values mean charge. Then set solaredge_battery_sign_confirmed to true
+to 1 if positive source values mean discharge or -1 if positive
+source values mean charge, for the current structured W payload. Then set solaredge_battery_sign_confirmed to true
 in private dashboard.json and restart energy-dashboard. These settings
 never affect inverter controls. The sign flag defaults to false; missing
 or expired data never displays Idle.

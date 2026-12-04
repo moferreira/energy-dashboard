@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 from dashboard import Store, parse_mapping, read_source, battery_capacities, forecast_date, forecast_thresholds, forecast_level
 from migrate_config import upgraded_config
-from migrate_topics import LEGACY_DEFAULTS, upgraded_mapping
+from migrate_topics import LEGACY_DEFAULTS, PREVIOUS_TOPIC_DEFAULTS, upgraded_mapping
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "config" / "mqtt_topics.json.example"
 PREFIX = "power_production/"
@@ -14,12 +14,52 @@ PREFIX = "power_production/"
 
 class DashboardTests(unittest.TestCase):
     def setUp(self):
+        # Keep the historical scalar-topic fixtures for compatibility tests.
         self.mapping = json.loads(TEMPLATE.read_text())
+        self.mapping.update(PREVIOUS_TOPIC_DEFAULTS)
         self.store = Store({"stale_after_seconds": 180}, self.mapping)
         self.store.set_connected(True)
 
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
+
+    def test_scaled_power_defaults_and_upgrade(self):
+        defaults = json.loads(TEMPLATE.read_text())
+        topics = {
+            "grid_w": "power_data/power/victron/ac_in",
+            "victron_ac_w": "power_data/power/victron/ac_out",
+            "victron_total_w": "power_data/power/victron/net",
+            "victron_battery_charge_w": "power_data/power/battery/victron",
+            "solaredge_battery_discharge_w": "power_data/power/battery/solaredge",
+            "solaredge_ac_w": "power_data/power/solaredge/ac",
+            "smartsolar_w": "power_data/power/victron/smartsolar",
+        }
+        store = Store({"solaredge_battery_sign_confirmed": True}, defaults)
+        store.set_connected(True)
+        current = dict(defaults)
+        for field, topic in topics.items():
+            sign = -1 if field == "solaredge_battery_discharge_w" else 1
+            self.assertEqual(defaults[field]["topic"], topic)
+            self.assertEqual(defaults[field]["multiplier"], sign)
+            store.ingest(topic, {"value": 12345, "scale": 10, "unit": "W"})
+            self.assertAlmostEqual(store.snapshot()[field], sign * 1234.5)
+            current[field] = dict(defaults[field], multiplier=sign * 0.1)
+        self.assertEqual(upgraded_mapping(current, defaults), defaults)
+        self.assertEqual(upgraded_mapping(defaults, defaults), defaults)
+        legacy = dict(defaults, **PREVIOUS_TOPIC_DEFAULTS)
+        self.assertEqual(upgraded_mapping(legacy, defaults), defaults)
+        current["grid_w"] = dict(defaults["grid_w"], topic="custom/grid", multiplier=0.1)
+        current["victron_ac_w"] = None
+        current["smartsolar_w"] = dict(defaults["smartsolar_w"], multiplier=2)
+        current["victron_total_w"] = dict(defaults["victron_total_w"], multiplier=0.1,
+                                         enabled=False, stale_after_seconds=90)
+        updated = upgraded_mapping(current, defaults)
+        for field in ("grid_w", "victron_ac_w", "smartsolar_w"):
+            self.assertEqual(updated[field], current[field])
+        self.assertEqual(updated["victron_total_w"],
+                         dict(current["victron_total_w"], multiplier=1))
+        for field in ("victron_soc", "solaredge_soc", "victron_min_soc"):
+            self.assertEqual(defaults[field]["stale_after_seconds"], 360)
 
     def test_solaredge_battery_sign(self):
         field = "solaredge_battery_discharge_w"

@@ -1,8 +1,9 @@
 {
   "grid_w": {
-    "topic": "power_production/victron/grid_power",
-    "field": null,
-    "multiplier": 1
+    "topic": "power_data/power/victron/ac_in",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "W"
   },
   "loads_w": {
     "topic": "power_data/home_power",
@@ -11,76 +12,75 @@
     "unit": "W"
   },
   "victron_ac_w": {
-    "topic": "power_production/victron/load_power",
-    "field": null,
-    "multiplier": 1
+    "topic": "power_data/power/victron/ac_out",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "W"
   },
   "victron_total_w": {
-    "topic": "power_production/victron/total_power",
-    "field": null,
-    "multiplier": 1
+    "topic": "power_data/power/victron/net",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "W"
   },
   "victron_soc": {
-    "topic": "power_production/energy/battery/victron/soc",
+    "topic": "power_data/energy/battery/victron/soc",
     "field": "soc",
     "multiplier": 1,
-    "unit": "%"
+    "unit": "%",
+    "stale_after_seconds": 360
   },
   "solaredge_soc": {
-    "topic": "power_production/energy/battery/solaredge/soc",
+    "topic": "power_data/energy/battery/solaredge/soc",
     "field": "soc",
     "multiplier": 1,
-    "unit": "%"
+    "unit": "%",
+    "stale_after_seconds": 360
   },
   "solaredge_ac_w": {
-    "sources": [
-      {
-        "topic": "power_production/solaredge/inv1_power_kw",
-        "field": null,
-        "multiplier": 1000
-      },
-      {
-        "topic": "power_production/solaredge/inv2_power_kw",
-        "field": null,
-        "multiplier": 1000
-      }
-    ],
-    "max_skew_seconds": 10
+    "topic": "power_data/power/solaredge/ac",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "W"
   },
   "smartsolar_w": {
-    "topic": "power_production/victron/smartsolar/power_kw",
-    "field": null,
-    "multiplier": 1000
+    "topic": "power_data/power/victron/smartsolar",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "W"
   },
   "victron_dc_w": null,
   "victron_state": null,
   "victron_battery_charge_w": {
-    "topic": "power_production/victron/battery_power",
-    "field": null,
+    "topic": "power_data/power/battery/victron",
+    "field": "value",
     "multiplier": 1,
+    "unit": "W",
     "enabled": true
   },
   "solaredge_battery_discharge_w": {
-    "topic": "power_production/solaredge/battery_power_kw",
-    "field": null,
-    "multiplier": 1000,
+    "topic": "power_data/power/battery/solaredge",
+    "field": "value",
+    "multiplier": -1,
+    "unit": "W",
     "enabled": true
   },
   "victron_min_soc": {
-    "topic": "power_production/solar_forecast/tomorrow/min_soc",
+    "topic": "power_data/settings/battery/min_soc",
     "field": "value",
     "multiplier": 1,
-    "unit": "%"
+    "unit": "%",
+    "stale_after_seconds": 360
   },
   "forecast_today_kwh_m2": {
-    "topic": "power_production/power_data/forecast/today",
+    "topic": "power_data/forecast/today",
     "field": "values",
     "multiplier": 1,
     "unit": "W/m²",
     "stale_after_seconds": 7200
   },
   "forecast_tomorrow_kwh_m2": {
-    "topic": "power_production/power_data/forecast/tomorrow",
+    "topic": "power_data/forecast/tomorrow",
     "field": "values",
     "multiplier": 1,
     "unit": "W/m²",

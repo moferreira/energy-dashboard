@@ -178,10 +178,15 @@ for (const card of dashboard.querySelectorAll(".card")) busResizeObserver.observ
 routeBuses();
 
 function render(data, disconnected = false) {
-  const grid = data.grid_w;
+  const gridDown = data.grid_lost === 1;
+  const gridState = gridDown ? "down" : data.grid_lost === 0 ? "up" : "unknown";
+  const grid = gridDown ? null : data.grid_w;
   const solar = data.solaredge_ac_w;
+  const gridCard = byId("grid");
   displayNumber("grid", grid, true);
-  byId("grid").dataset.flow = direction(grid);
+  gridCard.dataset.flow = direction(grid);
+  gridCard.dataset.gridState = gridState;
+  byId("grid-alarm").hidden = !gridDown;
   displayNumber("load-ground", data.loads_ground_w);
   displayNumber("load-first-floor", data.loads_first_floor_w);
   displayNumber("load-gym", data.loads_gym_w);
@@ -196,7 +201,8 @@ function render(data, disconnected = false) {
     isNumber(data.solaredge_battery_discharge_w) ? -data.solaredge_battery_discharge_w : null,
     data.solaredge_battery_direction_unconfirmed === true);
 
-  byId("grid").querySelector(".caption").textContent =
+  gridCard.querySelector(".caption").textContent =
+    gridDown ? "" : gridState === "unknown" ? "Grid status unavailable" :
     !isNumber(grid) ? "Unavailable" : direction(grid) === "idle" ? "Idle" :
     grid > 0 ? "Importing" : "Exporting";
   byId("solaredge").querySelector(".caption").textContent =
@@ -205,7 +211,7 @@ function render(data, disconnected = false) {
 
   displayNumber("victron-grid", grid, true);
   byId("victron-grid").dataset.flow = direction(grid);
-  const gridDescription = !isNumber(grid) ? "Grid power unavailable" :
+  const gridDescription = gridDown ? "Grid Down!" : !isNumber(grid) ? "Grid power unavailable" :
     direction(grid) === "idle" ? "Grid idle" :
     grid > 0 ? "Grid importing" : "Grid exporting";
   byId("victron-grid").title = gridDescription;
@@ -235,7 +241,7 @@ function render(data, disconnected = false) {
   arrow("se-battery-solar", data.solaredge_battery_discharge_w);
 
   const status = byId("data-status");
-  const fields = [grid, data.loads_w, solar, data.smartsolar_w,
+  const fields = [data.grid_w, data.loads_w, solar, data.smartsolar_w,
     data.victron_soc, data.solaredge_soc, data.victron_ac_w, data.victron_total_w];
   const any = fields.some(isNumber);
   const complete = fields.every(isNumber);

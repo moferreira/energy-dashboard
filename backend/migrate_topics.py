@@ -88,7 +88,7 @@ SCALED_POWER_FIELDS = {
 def upgraded_mapping(current, defaults):
     """Preserve custom mappings, including explicitly disabled fields."""
     result = dict(current)
-    fields = (*PREVIOUS_TOPIC_DEFAULTS, "loads_w",
+    fields = (*PREVIOUS_TOPIC_DEFAULTS, "loads_w", "grid_lost",
               "production_forecast_today_kwh", "production_forecast_tomorrow_kwh",
               "loads_ground_w", "loads_first_floor_w", "loads_gym_w")
     for field in fields:
@@ -121,7 +121,7 @@ def migrate(path, template):
     parse_mapping(updated)
     if updated == current:
         return
-    backup = path.with_name(path.name + ".pre-v0.9.16")
+    backup = path.with_name(path.name + ".pre-v0.9.17")
     if not backup.exists():
         with backup.open("xb") as target, path.open("rb") as source:
             os.fchmod(target.fileno(), 0o600)

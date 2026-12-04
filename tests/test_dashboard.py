@@ -23,6 +23,39 @@ class DashboardTests(unittest.TestCase):
     def ingest(self, topic, value, **kwargs):
         self.store.ingest(PREFIX + topic, value, **kwargs)
 
+    def test_grid_lost_alarm(self):
+        defaults = json.loads(TEMPLATE.read_text())
+        field = "grid_lost"
+        topic = "power_data/alarms/victron/grid_lost"
+        store = Store({}, defaults)
+        store.set_connected(True)
+        self.assertIn(topic, store.topics)
+        self.assertIsNone(store.snapshot()[field])
+        store.ingest(topic, 1, retained=True)
+        self.assertIsNone(store.snapshot()[field])
+        store.ingest(defaults["grid_w"]["topic"],
+                     {"value": -1760, "scale": 10, "unit": "W"})
+        for value in (0, 1, 0, 1):
+            store.ingest(topic, value)
+            self.assertEqual(store.snapshot()[field], value)
+            self.assertEqual(store.snapshot()["grid_w"], -176)
+        for bad in (None, True, False, 2, -1, 0.5, "1", {"value": 1}):
+            store.ingest(topic, bad)
+            self.assertIsNone(store.snapshot()[field])
+        store.ingest(topic, 1)
+        store.values[(field, 0)] = (1, time.monotonic() - 31)
+        self.assertIsNone(store.snapshot()[field])
+        store.ingest(topic, 1)
+        store.set_connected(False)
+        self.assertIsNone(store.snapshot()[field])
+        current = dict(defaults)
+        del current[field]
+        self.assertEqual(upgraded_mapping(current, defaults), defaults)
+        current[field] = None
+        self.assertIsNone(upgraded_mapping(current, defaults)[field])
+        with self.assertRaises(ValueError):
+            parse_mapping({field: dict(defaults[field], multiplier=0.1)})
+
     def test_scaled_power_defaults_and_upgrade(self):
         defaults = json.loads(TEMPLATE.read_text())
         topics = {

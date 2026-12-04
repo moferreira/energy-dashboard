@@ -12,7 +12,7 @@ import time
 
 LOG = logging.getLogger("energy-dashboard")
 FIELDS = (
-    "grid_w", "loads_w", "victron_ac_w", "victron_total_w", "victron_soc", "solaredge_soc",
+    "grid_w", "grid_lost", "loads_w", "victron_ac_w", "victron_total_w", "victron_soc", "solaredge_soc",
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
     "victron_battery_charge_w", "solaredge_battery_discharge_w", "victron_min_soc",
     "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2",
@@ -206,6 +206,8 @@ def parse_mapping(mapping):
             raise ValueError("Invalid sources or time skew for " + field)
         if field in DAILY_FORECAST_FIELDS and len(sources) != 1:
             raise ValueError("Forecast requires a single source")
+        if field == "grid_lost" and len(sources) != 1:
+            raise ValueError("Grid alarm requires a single source")
         if field == "victron_state" and len(sources) != 1:
             raise ValueError("Victron state requires a single source")
         for source in sources:
@@ -225,6 +227,8 @@ def parse_mapping(mapping):
                 raise ValueError("Forecast requires the values array and W/m² unit")
             if field in PRODUCTION_FORECAST_FIELDS and (path != "value" or source.get("unit") != "kWh" or multiplier <= 0):
                 raise ValueError("Production forecast requires value and kWh unit")
+            if field == "grid_lost" and (path is not None or multiplier != 1 or "unit" in source):
+                raise ValueError("Grid alarm requires an unscaled binary scalar")
             if field == "victron_state" and (multiplier != 1 or "unit" in source):
                 raise ValueError("Invalid text source for " + field)
         if rule.get("enabled", True):
@@ -294,6 +298,11 @@ class Store:
                 value = read_forecast(payload, source, field)
             elif field in PRODUCTION_FORECAST_FIELDS:
                 value = read_production_forecast(payload, source, field)
+            elif field == "grid_lost":
+                # Only the explicit 0/1 publisher states are valid; no inference from watts.
+                value = number(payload)
+                if value not in (0, 1):
+                    value = None
             else:
                 value = read_source(payload, source, field == "victron_state")
             updates.append(((field, index), value, stamp))

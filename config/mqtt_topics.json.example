@@ -5,6 +5,12 @@
     "multiplier": 1,
     "unit": "W"
   },
+  "grid_lost": {
+    "topic": "power_data/alarms/victron/grid_lost",
+    "field": null,
+    "multiplier": 1,
+    "stale_after_seconds": 30
+  },
   "loads_w": {
     "topic": "power_data/home_power",
     "field": "value",

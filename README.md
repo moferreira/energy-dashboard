@@ -2,6 +2,18 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
+## v0.9.17 — grid outage alarm
+
+The Grid card turns red and shows white "Grid Down!" text when the live
+`power_data/alarms/victron/grid_lost` MQTT message is 1. A live 0 restores
+the regular power display; only the explicit alarm determines an outage.
+During a confirmed outage the grid flow arrow and repeated grid power on
+the Victron card are suppressed. Missing, invalid or expired alarm data
+is reported as "Grid status unavailable", not as a confirmed outage.
+The alarm expires after 30 seconds; retained messages are ignored.
+The installer adds the missing alarm mapping without replacing existing
+custom mappings, with a `mqtt_topics.json.pre-v0.9.17` backup on change.
+
 ## v0.9.16 — current MQTT mappings and scale correction
 
 The default topics follow the new `power_data/` namespace. Structured power
@@ -224,6 +236,7 @@ irradiation, not predicted battery sufficiency.
 | Dashboard field | Source / calculation |
 | --- | --- |
 | grid_w | power_data/power/victron/ac_in (W; positive import) |
+| grid_lost | power_data/alarms/victron/grid_lost (0 = available, 1 = lost) |
 | victron_soc | power_data/energy/battery/victron/soc, field soc |
 | victron_min_soc | power_data/settings/battery/min_soc, field value (%) |
 | forecast_today_kwh_m2 | power_data/forecast/today, integrate values |

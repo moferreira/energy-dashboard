@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.9.15">
-  <script defer src="dashboard.js?v=0.9.15"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.9.17">
+  <script defer src="dashboard.js?v=0.9.17"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -82,12 +82,13 @@
       <div class="demo-caption" id="data-status">WAITING FOR DATA</div>
     </header>
 
-    <section class="card" id="grid" aria-labelledby="grid-label">
+    <section class="card" id="grid" data-grid-state="unknown" aria-labelledby="grid-label">
       <div class="card-heading">
         <h2 class="label" id="grid-label">Grid</h2>
         <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-grid"/></svg>
       </div>
       <div class="value unavailable"><span class="reading">—</span><span class="unit">W</span></div>
+      <div class="grid-alarm" id="grid-alarm" role="status" hidden>Grid Down!</div>
       <div class="caption">Unavailable</div>
       <span class="connection grid-victron" data-direction="unknown" aria-hidden="true"></span>
       <span class="connection-port port-grid-victron port-right" aria-hidden="true"></span>

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Energy Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css?v=0.9.14">
-  <script defer src="dashboard.js?v=0.9.14"></script>
+  <link rel="stylesheet" href="dashboard.css?v=0.9.15">
+  <script defer src="dashboard.js?v=0.9.15"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -231,6 +231,23 @@
           </div>
         </div>
         <div class="caption">Solar irradiation</div>
+      </section>
+      <section class="card information-card" id="production-forecast" aria-labelledby="production-forecast-label">
+        <div class="card-heading">
+          <h2 class="label" id="production-forecast-label">Production Forecast</h2>
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-solar"/></svg>
+        </div>
+        <div class="info-readings">
+          <div class="info-reading" id="production-forecast-today">
+            <span class="caption">For today</span>
+            <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
+          </div>
+          <div class="info-reading" id="production-forecast-tomorrow">
+            <span class="caption">For tomorrow</span>
+            <div class="info-value unavailable"><span class="reading">—</span><span class="unit">kWh</span></div>
+          </div>
+        </div>
+        <div class="caption">Estimated solar production</div>
       </section>
     </section>
   </main>

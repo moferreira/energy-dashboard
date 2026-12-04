@@ -2,6 +2,13 @@
 
 Read-only, real-time solar energy monitoring dashboard.
 
+## v0.9.15 — production forecast card
+
+The rightmost information card shows today’s and tomorrow’s predicted solar
+production in kWh, with two decimals. The existing irradiation forecast is
+unchanged. Four information cards share one row on wide screens, reflowing
+on narrower displays. Upgrades add only the two missing production mappings.
+
 ## v0.9.14 — consistent forecast unit size
 
 The approved responsive desktop/Android layout is unchanged. Required Reserve
@@ -169,6 +176,17 @@ default freshness is 180 seconds. A mapping can override it with
 stale_after_seconds; the two solar forecasts use 7200 seconds. Timestamps are UTC; scalar messages use
 their reception time. An enabled: false source documents an available topic
 without subscribing until its measurement semantics are confirmed.
+
+### Daily production forecast
+
+The Production Forecast card reads the aggregate messages on
+`power_data/production_forecast/today` and `power_data/production_forecast/tomorrow`.
+Each message supplies `timestamp`, `date`, `value`, `scale`, and `unit: "kWh"`.
+The dashboard divides by scale, requires the corresponding UTC date and a
+non-negative value, and expires readings after 7200 seconds by default.
+The hourly production topics are not required. Existing mappings remain intact;
+the installer adds missing production fields and retains a protected
+`mqtt_topics.json.pre-v0.9.15` backup when the mapping changes.
 
 ### Daily solar forecast
 

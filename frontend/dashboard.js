@@ -221,6 +221,8 @@ function render(data, disconnected = false) {
   displayWattHours("forecast-tomorrow", data.forecast_tomorrow_kwh_m2);
   displayForecastLevel("today", data.forecast_today_level);
   displayForecastLevel("tomorrow", data.forecast_tomorrow_level);
+  displayNumber("production-forecast-today", data.production_forecast_today_kwh, false, 2);
+  displayNumber("production-forecast-tomorrow", data.production_forecast_tomorrow_kwh, false, 2);
 
   arrow("grid-victron", grid);
   arrow("victron-loads", data.victron_ac_w);

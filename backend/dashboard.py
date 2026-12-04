@@ -16,9 +16,12 @@ FIELDS = (
     "solaredge_ac_w", "smartsolar_w", "victron_dc_w", "victron_state",
     "victron_battery_charge_w", "solaredge_battery_discharge_w", "victron_min_soc",
     "forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2",
+    "production_forecast_today_kwh", "production_forecast_tomorrow_kwh",
     "loads_ground_w", "loads_first_floor_w", "loads_gym_w",
 )
 FORECAST_FIELDS = ("forecast_today_kwh_m2", "forecast_tomorrow_kwh_m2")
+PRODUCTION_FORECAST_FIELDS = ("production_forecast_today_kwh", "production_forecast_tomorrow_kwh")
+DAILY_FORECAST_FIELDS = FORECAST_FIELDS + PRODUCTION_FORECAST_FIELDS
 
 
 def number(value):
@@ -86,7 +89,7 @@ def stored_energy(soc, capacity):
 
 def forecast_date(field):
     """The producer's daily arrays are aligned to midnight UTC."""
-    offset = 1 if field == "forecast_tomorrow_kwh_m2" else 0
+    offset = 1 if field in ("forecast_tomorrow_kwh_m2", "production_forecast_tomorrow_kwh") else 0
     return (datetime.now(timezone.utc).date() + timedelta(days=offset)).isoformat()
 
 
@@ -119,6 +122,17 @@ def read_forecast(payload, source, field):
                         / 1000 * source.get("multiplier", 1))
     except OverflowError:
         return None
+    return (energy, day) if energy is not None and energy >= 0 else None
+
+
+def read_production_forecast(payload, source, field):
+    """Read the published daily production estimate in kWh."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("timestamp"), str):
+        return None
+    day = forecast_date(field)
+    if payload.get("date") != day or payload.get("unit") != "kWh":
+        return None
+    energy = read_source(payload, source)
     return (energy, day) if energy is not None and energy >= 0 else None
 
 
@@ -190,7 +204,7 @@ def parse_mapping(mapping):
         skew = number(rule.get("max_skew_seconds", 10))
         if not isinstance(sources, list) or not sources or skew is None or not 0 <= skew <= 3600:
             raise ValueError("Invalid sources or time skew for " + field)
-        if field in FORECAST_FIELDS and len(sources) != 1:
+        if field in DAILY_FORECAST_FIELDS and len(sources) != 1:
             raise ValueError("Forecast requires a single source")
         if field == "victron_state" and len(sources) != 1:
             raise ValueError("Victron state requires a single source")
@@ -209,6 +223,8 @@ def parse_mapping(mapping):
                 raise ValueError("Invalid source unit for " + field)
             if field in FORECAST_FIELDS and (path != "values" or source.get("unit") != "W/m²" or multiplier <= 0):
                 raise ValueError("Forecast requires the values array and W/m² unit")
+            if field in PRODUCTION_FORECAST_FIELDS and (path != "value" or source.get("unit") != "kWh" or multiplier <= 0):
+                raise ValueError("Production forecast requires value and kWh unit")
             if field == "victron_state" and (multiplier != 1 or "unit" in source):
                 raise ValueError("Invalid text source for " + field)
         if rule.get("enabled", True):
@@ -274,8 +290,12 @@ class Store:
             if age is None:
                 continue
             stamp = time.monotonic() - age
-            value = (read_forecast(payload, source, field) if field in FORECAST_FIELDS
-                     else read_source(payload, source, field == "victron_state"))
+            if field in FORECAST_FIELDS:
+                value = read_forecast(payload, source, field)
+            elif field in PRODUCTION_FORECAST_FIELDS:
+                value = read_production_forecast(payload, source, field)
+            else:
+                value = read_source(payload, source, field == "victron_state")
             updates.append(((field, index), value, stamp))
         with self.lock:
             if not self.connected:
@@ -299,7 +319,7 @@ class Store:
             stamps = [item[1] for item in items]
             if max(stamps) - min(stamps) > skew:
                 continue
-            if field in FORECAST_FIELDS:
+            if field in DAILY_FORECAST_FIELDS:
                 energy, day = items[0][0]
                 if day == forecast_date(field):
                     result[field] = energy

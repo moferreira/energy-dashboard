@@ -135,6 +135,35 @@ class DashboardTests(unittest.TestCase):
         self.store.values[("grid_w", 0)] = (-100, time.monotonic() - 181)
         self.assertIsNone(self.store.snapshot()["grid_w"])
 
+    def test_production_forecast(self):
+        for day, expected in (("today", 39.59), ("tomorrow", 40.66)):
+            field = "production_forecast_" + day + "_kwh"
+            topic = "power_data/production_forecast/" + day
+            date = forecast_date(field)
+            payload = {"timestamp": (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat(),
+                       "date": date, "value": expected, "scale": 1, "unit": "kWh"}
+            self.assertIn(topic, self.store.topics)
+            self.store.ingest(topic, payload)
+            self.assertAlmostEqual(self.store.snapshot()[field], expected)
+            self.store.ingest(topic, dict(payload, value=expected * 100, scale=100))
+            self.assertAlmostEqual(self.store.snapshot()[field], expected)
+            for invalid in (dict(payload, value=-1), dict(payload, value=None),
+                            dict(payload, unit="W"), dict(payload, date="2000-01-01"),
+                            dict(payload, scale=0)):
+                self.store.ingest(topic, invalid)
+                self.assertIsNone(self.store.snapshot()[field])
+            self.store.ingest(topic, payload)
+            with patch("dashboard.forecast_date", return_value="2000-01-01"):
+                self.assertIsNone(self.store.snapshot()[field])
+            self.store.values[(field, 0)] = ((expected, date), time.monotonic() - 7201)
+            self.assertIsNone(self.store.snapshot()[field])
+        current = dict(self.mapping)
+        for day in ("today", "tomorrow"):
+            del current["production_forecast_" + day + "_kwh"]
+        self.assertEqual(upgraded_mapping(current, self.mapping), self.mapping)
+        current["production_forecast_today_kwh"] = None
+        self.assertIsNone(upgraded_mapping(current, self.mapping)["production_forecast_today_kwh"])
+
     def test_forecast_mapping_upgrade(self):
         current = dict(self.mapping)
         for day in ("today", "tomorrow"):

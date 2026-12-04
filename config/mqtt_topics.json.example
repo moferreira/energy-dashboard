@@ -86,6 +86,20 @@
     "unit": "W/m²",
     "stale_after_seconds": 7200
   },
+  "production_forecast_today_kwh": {
+    "topic": "power_data/production_forecast/today",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "kWh",
+    "stale_after_seconds": 7200
+  },
+  "production_forecast_tomorrow_kwh": {
+    "topic": "power_data/production_forecast/tomorrow",
+    "field": "value",
+    "multiplier": 1,
+    "unit": "kWh",
+    "stale_after_seconds": 7200
+  },
   "loads_ground_w": {
     "topic": "power_data/home_power",
     "field": "ground",
